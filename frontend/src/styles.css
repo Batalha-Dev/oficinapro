@@ -1186,3 +1186,376 @@ textarea:hover {
   height: 100%;
   background: radial-gradient(circle at 50% 60%, #2a2d33, #14161a 70%);
 }
+
+/* Kanban com profundidade (issue #18) */
+.kanban-3d {
+  perspective: 1400px;
+}
+.kanban-3d .coluna {
+  /* Sem preserve-3d: o card inclinado é achatado no plano da coluna.
+     Com preserve-3d ele atravessava o fundo da coluna e aparecia cortado. */
+  transform: rotateX(4deg);
+  transform-origin: top center;
+  box-shadow: 0 14px 24px -18px rgb(26 28 31 / 35%);
+}
+.kanban-3d .coluna-alvo {
+  transform: rotateX(0deg) translateZ(12px);
+}
+.card-inclinavel {
+  position: relative;
+  will-change: transform;
+}
+.card-inclinavel .card-os:hover {
+  transform: none;
+}
+@media (max-width: 760px) {
+  .kanban-3d .coluna {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kanban-3d .coluna,
+  .kanban-3d .coluna-alvo {
+    transform: none;
+  }
+}
+
+/* Medidor de FPS (?fps na URL) — issue #19 */
+.medidor-fps {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 100;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 70%);
+  color: #69db7c;
+  font: 600 0.85rem var(--mono, monospace);
+  pointer-events: none;
+}
+/* ===== Vitrine 3D (#15) ===== */
+.vitrine {
+  --cor-ato: #d9480f;
+  --progresso: 0;
+  --papel: #f1efea;
+  --margem: max(4vw, 1.25rem);
+  min-height: 100vh;
+  background: #0e0f12;
+  color: var(--papel);
+  font-family: var(--fonte);
+}
+.vitrine em {
+  font-style: normal;
+  color: var(--cor-ato);
+  transition: color 0.6s;
+}
+.vitrine-cena {
+  position: fixed !important;
+  inset: 0;
+  z-index: 0;
+}
+.vitrine-cena-2d {
+  background:
+    radial-gradient(ellipse at 50% 75%, color-mix(in srgb, var(--cor-ato) 30%, transparent), transparent 60%),
+    linear-gradient(#0e0f12, #1a1c20);
+  transition: background 0.6s;
+}
+/* Grão de filme + vinheta: dá textura de fotografia ao 3D, custo zero de GPU. */
+.vitrine-grao {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 55%)),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+}
+.vitrine-topo {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 1rem;
+  padding: 1.6rem var(--margem) 3rem;
+  background: linear-gradient(#0e0f12 30%, rgb(14 15 18 / 0%));
+}
+.vitrine-marca {
+  font:
+    700 1.6rem/1 'Barlow Condensed',
+    var(--fonte);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.vitrine-manifesto {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  color: rgb(241 239 234 / 80%);
+}
+.vitrine-botao {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 999px;
+  background: var(--papel);
+  color: #0e0f12;
+  font: 600 0.8rem var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.2s;
+}
+.vitrine-botao span {
+  color: var(--cor-ato);
+  transition:
+    color 0.6s,
+    transform 0.2s;
+}
+.vitrine-botao:hover {
+  transform: translateY(-2px);
+}
+.vitrine-botao:hover span {
+  transform: translateX(3px);
+}
+.vitrine-botao:focus-visible {
+  outline: 2px solid var(--cor-ato);
+  outline-offset: 3px;
+}
+.vitrine-botao-grande {
+  justify-self: center;
+  padding: 1rem 1.8rem;
+  font-size: 0.9rem;
+}
+.vitrine-progresso {
+  position: fixed;
+  right: var(--margem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 3;
+  display: flex;
+  gap: 0.9rem;
+  font: 500 0.7rem var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.vitrine-progresso ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.1rem;
+  color: rgb(241 239 234 / 30%);
+}
+.vitrine-progresso li {
+  transition: color 0.4s;
+}
+.vitrine-progresso li span {
+  display: inline-block;
+  width: 1.6rem;
+}
+.vitrine-progresso .ativo {
+  color: var(--papel);
+}
+.vitrine-progresso .ativo span {
+  color: var(--cor-ato);
+}
+.vitrine-trilho {
+  width: 1px;
+  background: rgb(241 239 234 / 15%);
+  position: relative;
+}
+.vitrine-trilho-cheio {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--progresso) * 100%);
+  background: var(--cor-ato);
+  transition: background 0.6s;
+}
+.vitrine main {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+.vitrine main a {
+  pointer-events: auto;
+}
+.vitrine section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 7rem var(--margem);
+}
+.vitrine-abertura {
+  justify-content: flex-end !important;
+  padding-bottom: 2rem !important;
+}
+.vitrine-sobretitulo {
+  font: 500 0.75rem var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(241 239 234 / 60%);
+  margin: 0 0 1.2rem;
+}
+.vitrine-titulo {
+  font:
+    700 clamp(3.4rem, 12vw, 11rem)/0.84 'Barlow Condensed',
+    var(--fonte);
+  text-transform: uppercase;
+  letter-spacing: -0.015em;
+  margin: 0;
+  color: var(--papel);
+  text-shadow: 0 4px 40px rgb(0 0 0 / 45%);
+}
+.vitrine-rodape {
+  position: relative;
+  margin-top: 4rem;
+  text-align: center;
+}
+.vitrine-marcas {
+  display: flex;
+  justify-content: space-between;
+  font: 300 1.2rem/1 var(--mono);
+  color: rgb(241 239 234 / 45%);
+}
+.vitrine-dica {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  font: 500 0.72rem var(--mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(241 239 234 / 70%);
+}
+.vitrine-ato[data-lado='dir'] {
+  align-items: flex-end;
+  padding-right: calc(var(--margem) + 11rem);
+}
+.vitrine-ato-cartao {
+  max-width: 25rem;
+  padding: 1.8rem 1.8rem 1.6rem;
+  border-radius: 20px;
+  background: rgb(14 15 18 / 55%);
+  border: 1px solid rgb(241 239 234 / 9%);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+.vitrine-ato-cartao h2 {
+  font:
+    700 clamp(2rem, 3.4vw, 2.8rem)/0.95 'Barlow Condensed',
+    var(--fonte);
+  text-transform: uppercase;
+  letter-spacing: 0;
+  color: var(--papel);
+  margin: 0.8rem 0 0.8rem;
+}
+.vitrine-ato-cartao p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgb(241 239 234 / 72%);
+}
+.vitrine-ato-num {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 500 0.72rem var(--mono);
+  letter-spacing: 0.12em;
+  color: var(--cor-ato);
+  transition: color 0.6s;
+}
+.vitrine-ato-num::after {
+  content: '';
+  width: 2.5rem;
+  height: 1px;
+  background: currentColor;
+}
+.vitrine-final {
+  align-items: center;
+  text-align: center;
+  gap: 2.5rem;
+}
+.vitrine-creditos {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgb(241 239 234 / 45%);
+}
+.vitrine-creditos a {
+  color: inherit;
+}
+.login-vitrine {
+  display: block;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
+  margin-top: 0.25rem;
+}
+@media (max-width: 900px) {
+  .vitrine-topo {
+    grid-template-columns: 1fr auto;
+  }
+  .vitrine-manifesto,
+  .vitrine-progresso,
+  .vitrine-marcas span:nth-child(2),
+  .vitrine-marcas span:nth-child(3) {
+    display: none;
+  }
+  .vitrine-ato[data-lado] {
+    align-items: stretch;
+    justify-content: flex-end;
+    padding-right: var(--margem);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vitrine *,
+  .vitrine *::before {
+    transition: none !important;
+  }
+}
+
+/* Acesso de demonstração no login: credenciais do seed para o professor avaliar */
+.login-demo {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+.login-demo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.login-demo h2 {
+  margin: 0;
+  font-size: 0.7rem;
+}
+.login-demo dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.6rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.login-demo dt {
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+.login-demo dd {
+  margin: 0;
+  font-family: var(--mono);
+  user-select: all;
+}

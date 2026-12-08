@@ -1,5 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, sessao } from '../api/client.js';
+
+// Usuário criado pelo seed (backend/prisma/seed.js). Só existe no banco local de demonstração,
+// por isso pode ficar visível: é para o professor entrar e avaliar.
+export const DEMO = { email: 'mecanico@oficinapro.com', senha: 'oficina123' };
 
 export default function Login({ onEntrar }) {
   const [form, setForm] = useState({ email: '', senha: '' });
@@ -72,6 +77,23 @@ export default function Login({ onEntrar }) {
         <button className="btn btn-primario btn-largo" disabled={enviando}>
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
+        <Link to="/inicio" className="login-vitrine">
+          Conheça o OficinaPro →
+        </Link>
+        <section className="login-demo" aria-labelledby="login-demo-titulo">
+          <div className="login-demo-topo">
+            <h2 id="login-demo-titulo">Acesso de demonstração</h2>
+            <button type="button" className="btn btn-sm" onClick={() => setForm(DEMO)}>
+              Preencher
+            </button>
+          </div>
+          <dl>
+            <dt>E-mail</dt>
+            <dd>{DEMO.email}</dd>
+            <dt>Senha</dt>
+            <dd>{DEMO.senha}</dd>
+          </dl>
+        </section>
       </form>
     </main>
   );
