@@ -21,12 +21,14 @@ export default function Painel() {
   const [busca, setBusca] = useState('');
   const [arrastando, setArrastando] = useState(null); // OS sendo arrastada
   const [alvo, setAlvo] = useState(null); // coluna sob o cursor
+  const [movido, setMovido] = useState(null); // id da OS que acabou de mudar de coluna (só ela anima)
 
   async function mudarStatus(ordem, status) {
     if (status === 'CANCELADA' && !confirm(`Cancelar a OS #${ordem.id}?`)) return;
     setAviso(null);
     try {
       await api.patch(`/ordens/${ordem.id}/status`, { status });
+      setMovido(ordem.id);
       recarregar();
       resumo.recarregar();
     } catch (e) {
@@ -132,7 +134,7 @@ export default function Painel() {
                   <p className="coluna-vazia">{busca ? 'Nada encontrado.' : 'Nenhuma OS aqui.'}</p>
                 )}
                 {lista.map((o) => (
-                  <CardInclinavel key={o.id} arrastando={arrastando?.id === o.id}>
+                  <CardInclinavel key={o.id} arrastando={arrastando?.id === o.id} entrar={movido === o.id}>
                     <article
                       className={`card-os ${arrastando?.id === o.id ? 'card-arrastando' : ''}`}
                       draggable={PROXIMOS[o.status].length > 0}
