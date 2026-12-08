@@ -3,6 +3,7 @@ import { api } from '../api/client.js';
 import { useRecurso } from '../api/useRecurso.js';
 import { Carregando, Erro, Vazio, Aviso } from './Estado.jsx';
 import Modal from './Modal.jsx';
+import Salvo from './Salvo.jsx';
 
 /**
  * Tela genérica de cadastro (lista + criar/editar/excluir), reaproveitada
@@ -17,6 +18,7 @@ export default function Crud({ titulo, subtitulo, recurso, nomeItem, colunas, ro
   const [falha, setFalha] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState(null);
+  const [salvo, setSalvo] = useState(null);
 
   async function salvar(valores) {
     setEnviando(true);
@@ -26,6 +28,7 @@ export default function Crud({ titulo, subtitulo, recurso, nomeItem, colunas, ro
       if (editando.id) await api.put(`/${recurso}/${editando.id}`, valores);
       else await api.post(`/${recurso}`, valores);
       setEditando(null);
+      setSalvo(`${nomeItem[0].toUpperCase()}${nomeItem.slice(1)} salvo`);
       recarregar();
     } catch (e) {
       setFalha(e.message);
@@ -62,6 +65,7 @@ export default function Crud({ titulo, subtitulo, recurso, nomeItem, colunas, ro
         </button>
       </div>
       <Aviso mensagem={aviso} onFechar={() => setAviso(null)} />
+      <Salvo mensagem={salvo} onSumir={() => setSalvo(null)} />
 
       {carregando && !dados && <Carregando />}
       {erro && <Erro mensagem={erro} onTentar={recarregar} />}
