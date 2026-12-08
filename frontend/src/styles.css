@@ -1706,3 +1706,15 @@ textarea:hover {
   padding: 0.6rem 0.9rem;
   backdrop-filter: blur(8px);
 }
+/* Login com a cena 3D ao fundo (issue #20) */
+.login-cena {
+  position: absolute !important;
+  inset: 0;
+  height: 100% !important;
+  z-index: 0;
+  opacity: 0.85;
+}
+.login-cartao {
+  position: relative;
+  z-index: 1;
+}

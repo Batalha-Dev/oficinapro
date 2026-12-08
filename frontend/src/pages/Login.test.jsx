@@ -5,6 +5,8 @@ import userEvent from '@testing-library/user-event';
 import Login from './Login.jsx';
 import { sessao } from '../api/client.js';
 
+vi.mock('../components/3d/CenaCanvas.jsx', () => ({ default: () => <div>canvas-3d</div> }));
+
 const resposta = (status, corpo) => Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(corpo) });
 
 async function preencher() {
@@ -54,5 +56,28 @@ describe('<Login />', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Preencher' }));
     expect(screen.getByLabelText('E-mail')).toHaveValue('mecanico@oficinapro.com');
     expect(screen.getByLabelText('Senha')).toHaveValue('oficina123');
+  });
+
+  test('sem WebGL o login mostra só o fundo 2D e o formulário continua lá', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    render(
+      <MemoryRouter>
+        <Login onEntrar={vi.fn()} />
+      </MemoryRouter>
+    );
+    expect(screen.queryByRole('img', { name: /carro/i })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('E-mail')).toBeInTheDocument();
+  });
+
+  test('com WebGL a cena 3D aparece atrás do formulário', async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({});
+    render(
+      <MemoryRouter>
+        <Login onEntrar={vi.fn()} />
+      </MemoryRouter>
+    );
+    expect(screen.getByRole('img', { name: /carro/i })).toBeInTheDocument();
+    expect(await screen.findByText('canvas-3d')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
   });
 });
