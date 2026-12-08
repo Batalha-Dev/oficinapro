@@ -1614,6 +1614,62 @@ textarea:hover {
   background: color-mix(in srgb, var(--primaria) 10%, transparent);
 }
 
+/* Transições e microanimações (issue #21): todas abaixo de 300 ms */
+.pagina {
+  animation: pagina-entrar 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes pagina-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.modal-saindo {
+  animation: sumir 0.15s ease-in forwards;
+}
+.modal-saindo .modal {
+  animation: descer 0.15s ease-in forwards;
+}
+@keyframes sumir {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes descer {
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+.salvo {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #1d1b18;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 25%);
+  animation: salvo-entrar 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.salvo span {
+  color: #69db7c;
+}
+@keyframes salvo-entrar {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+}
+.kpi-valor {
+  font-variant-numeric: tabular-nums;
+}
+
 /* Botão de plano B do 3D (issue #30) */
 .botao-3d {
   display: inline-flex;

@@ -7,9 +7,10 @@ const MotionDiv = motion.div;
 const MOLA = { stiffness: 260, damping: 20, mass: 0.6 };
 
 // Envolve o conteúdo do card do kanban com profundidade:
-// inclina seguindo o mouse e entra com uma mola quando muda de coluna.
+// inclina seguindo o mouse e, só quando `entrar` é true (o card acabou de mudar
+// de coluna), entra com uma mola. Carregar o painel não anima nada (issue #33).
 // O arrastar continua sendo o drag nativo do <article> pai (kanban.js intacto).
-export default function CardInclinavel({ arrastando, children }) {
+export default function CardInclinavel({ arrastando, entrar = false, children }) {
   const semAnimacao = useReducedMotion();
   const rx = useMotionValue(0);
   const ry = useMotionValue(0);
@@ -35,7 +36,8 @@ export default function CardInclinavel({ arrastando, children }) {
     <MotionDiv
       className="card-inclinavel"
       style={{ rotateX, rotateY, transformPerspective: 700 }}
-      initial={{ scale: 0.92, y: -8, opacity: 0 }}
+      data-entrando={entrar || undefined}
+      initial={entrar ? { scale: 0.92, y: -8, opacity: 0 } : false}
       animate={arrastando ? { scale: 1.04, y: -4, opacity: 1 } : { scale: 1, y: 0, opacity: 1 }}
       transition={{ type: 'spring', ...MOLA }}
       onMouseMove={mover}

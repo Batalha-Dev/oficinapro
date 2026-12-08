@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import Botao3D from './3d/Botao3D.jsx';
 
 const links = [
@@ -8,6 +8,7 @@ const links = [
 ];
 
 export default function Layout({ usuario, onSair }) {
+  const { pathname } = useLocation();
   return (
     <div className="app">
       <header className="topbar">
@@ -44,7 +45,10 @@ export default function Layout({ usuario, onSair }) {
         </div>
       </header>
       <main className="conteudo">
-        <Outlet />
+        {/* A key nova a cada rota remonta o wrapper e toca a transição de entrada. */}
+        <div key={pathname} className="pagina">
+          <Outlet />
+        </div>
       </main>
     </div>
   );
