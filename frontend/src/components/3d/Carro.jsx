@@ -24,11 +24,7 @@ function Roda({ posicao, destaque, rodaRef }) {
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, Math.sign(posicao[1]) * 0.135]}>
         <cylinderGeometry args={[0.22, 0.22, 0.02, 24]} />
-        <meshStandardMaterial
-          {...ARO}
-          emissive={destaque ?? '#000'}
-          emissiveIntensity={destaque ? 2.2 : 0}
-        />
+        <meshStandardMaterial {...ARO} emissive={destaque ?? '#000'} emissiveIntensity={destaque ? 2.2 : 0} />
       </mesh>
     </group>
   );
@@ -44,7 +40,11 @@ const Carro = forwardRef(function Carro({ destaques = {}, rodasRef }, ref) {
     <group ref={ref}>
       {/* carroceria */}
       <RoundedBox args={[3.2, 0.62, 1.55]} radius={0.22} smoothness={4} position={[0, 0.68, 0]} castShadow>
-        <meshPhysicalMaterial {...PINTURA} emissive={destaques.carroceria ?? '#000'} emissiveIntensity={destaques.carroceria ? 0.6 : 0} />
+        <meshPhysicalMaterial
+          {...PINTURA}
+          emissive={destaques.carroceria ?? '#000'}
+          emissiveIntensity={destaques.carroceria ? 0.6 : 0}
+        />
       </RoundedBox>
       {/* cabine */}
       <RoundedBox args={[1.7, 0.55, 1.35]} radius={0.2} smoothness={4} position={[-0.2, 1.18, 0]} castShadow>
@@ -64,7 +64,11 @@ const Carro = forwardRef(function Carro({ destaques = {}, rodasRef }, ref) {
         <group key={z}>
           <mesh position={[1.61, 0.74, z]}>
             <boxGeometry args={[0.02, 0.12, 0.34]} />
-            <meshStandardMaterial color="#fff" emissive={destaques.farol ?? '#fff6e0'} emissiveIntensity={destaques.farol ? 4 : 1.6} />
+            <meshStandardMaterial
+              color="#fff"
+              emissive={destaques.farol ?? '#fff6e0'}
+              emissiveIntensity={destaques.farol ? 4 : 1.6}
+            />
           </mesh>
           <mesh position={[-1.61, 0.74, z]}>
             <boxGeometry args={[0.02, 0.1, 0.3]} />
