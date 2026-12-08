@@ -5,6 +5,8 @@ import { useRecurso } from '../api/useRecurso.js';
 import { Carregando, Erro, Aviso } from '../components/Estado.jsx';
 import Modal from '../components/Modal.jsx';
 import CardInclinavel from '../components/CardInclinavel.jsx';
+import Contador from '../components/Contador.jsx';
+import Salvo from '../components/Salvo.jsx';
 import { filtrarOrdens, podeSoltar } from '../lib/kanban.js';
 
 const COLUNAS = ['ABERTA', 'EM_ANDAMENTO', 'CONCLUIDA', 'CANCELADA'];
@@ -15,17 +17,20 @@ export default function Painel() {
   const resumo = useRecurso('/resumo');
   const [aviso, setAviso] = useState(null);
   const [novaAberta, setNovaAberta] = useState(false);
+  const [salvo, setSalvo] = useState(null);
   const [busca, setBusca] = useState('');
   const [arrastando, setArrastando] = useState(null); // OS sendo arrastada
   const [alvo, setAlvo] = useState(null); // coluna sob o cursor
   const [teclado, setTeclado] = useState(false); // true quando o card foi pego pelo teclado (#32)
   const [anuncio, setAnuncio] = useState(''); // texto lido pelo leitor de tela (aria-live)
+  const [movido, setMovido] = useState(null); // id da OS que acabou de mudar de coluna (só ela anima)
 
   async function mudarStatus(ordem, status) {
     if (status === 'CANCELADA' && !confirm(`Cancelar a OS #${ordem.id}?`)) return;
     setAviso(null);
     try {
       await api.patch(`/ordens/${ordem.id}/status`, { status });
+      setMovido(ordem.id);
       recarregar();
       resumo.recarregar();
     } catch (e) {
@@ -99,24 +104,33 @@ export default function Painel() {
         </button>
       </div>
       <Aviso mensagem={aviso} onFechar={() => setAviso(null)} />
+      <Salvo mensagem={salvo} onSumir={() => setSalvo(null)} />
 
       {resumo.dados && (
         <div className="kpis" aria-label="Números do mês">
           <div className="kpi">
             <span className="kpi-rotulo">Faturamento do mês</span>
-            <strong className="kpi-valor">{moeda(resumo.dados.faturamentoMes)}</strong>
+            <strong className="kpi-valor">
+              <Contador valor={resumo.dados.faturamentoMes} formatar={moeda} />
+            </strong>
           </div>
           <div className="kpi">
             <span className="kpi-rotulo">Concluídas no mês</span>
-            <strong className="kpi-valor">{resumo.dados.concluidasNoMes}</strong>
+            <strong className="kpi-valor">
+              <Contador valor={resumo.dados.concluidasNoMes} />
+            </strong>
           </div>
           <div className="kpi">
             <span className="kpi-rotulo">Ticket médio</span>
-            <strong className="kpi-valor">{moeda(resumo.dados.ticketMedio)}</strong>
+            <strong className="kpi-valor">
+              <Contador valor={resumo.dados.ticketMedio} formatar={moeda} />
+            </strong>
           </div>
           <div className="kpi">
             <span className="kpi-rotulo">Na oficina agora</span>
-            <strong className="kpi-valor">{resumo.dados.porStatus.ABERTA + resumo.dados.porStatus.EM_ANDAMENTO}</strong>
+            <strong className="kpi-valor">
+              <Contador valor={resumo.dados.porStatus.ABERTA + resumo.dados.porStatus.EM_ANDAMENTO} />
+            </strong>
           </div>
         </div>
       )}
@@ -172,7 +186,7 @@ export default function Painel() {
                   <p className="coluna-vazia">{busca ? 'Nada encontrado.' : 'Nenhuma OS aqui.'}</p>
                 )}
                 {lista.map((o) => (
-                  <CardInclinavel key={o.id} arrastando={arrastando?.id === o.id}>
+                  <CardInclinavel key={o.id} arrastando={arrastando?.id === o.id} entrar={movido === o.id}>
                     <article
                       className={`card-os ${arrastando?.id === o.id ? 'card-arrastando' : ''}`}
                       tabIndex={0}
@@ -239,6 +253,7 @@ export default function Painel() {
           onFechar={() => setNovaAberta(false)}
           onCriada={() => {
             setNovaAberta(false);
+            setSalvo('OS aberta');
             recarregar();
             resumo.recarregar();
           }}
