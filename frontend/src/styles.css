@@ -1186,3 +1186,36 @@ textarea:hover {
   height: 100%;
   background: radial-gradient(circle at 50% 60%, #2a2d33, #14161a 70%);
 }
+
+/* Kanban com profundidade (issue #18) */
+.kanban-3d {
+  perspective: 1400px;
+}
+.kanban-3d .coluna {
+  /* Sem preserve-3d: o card inclinado é achatado no plano da coluna.
+     Com preserve-3d ele atravessava o fundo da coluna e aparecia cortado. */
+  transform: rotateX(4deg);
+  transform-origin: top center;
+  box-shadow: 0 14px 24px -18px rgb(26 28 31 / 35%);
+}
+.kanban-3d .coluna-alvo {
+  transform: rotateX(0deg) translateZ(12px);
+}
+.card-inclinavel {
+  position: relative;
+  will-change: transform;
+}
+.card-inclinavel .card-os:hover {
+  transform: none;
+}
+@media (max-width: 760px) {
+  .kanban-3d .coluna {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kanban-3d .coluna,
+  .kanban-3d .coluna-alvo {
+    transform: none;
+  }
+}
