@@ -1,6 +1,7 @@
 import { describe, expect, test, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import userEvent from '@testing-library/user-event';
 import Painel from './Painel.jsx';
 
 const ORDEM = {
@@ -118,5 +119,72 @@ describe('<Painel /> anima só o card que mudou de coluna', () => {
     await waitFor(() => expect(destino).toContainElement(screen.getByText('Troca de óleo')));
     expect(cardDe('Troca de óleo')).toHaveAttribute('data-entrando');
     expect(cardDe('Barulho ao frear')).not.toHaveAttribute('data-entrando');
+  });
+});
+
+describe('<Painel /> pelo teclado', () => {
+  const montar = async () => {
+    const fetch = mockApi();
+    render(
+      <MemoryRouter>
+        <Painel />
+      </MemoryRouter>
+    );
+    const card = await screen.findByRole('article', { name: /OS #7/ });
+    return { fetch, card };
+  };
+  const patches = (fetch) => fetch.mock.calls.filter(([, op]) => op?.method === 'PATCH');
+  const anuncio = () => document.querySelector('[aria-live]');
+
+  test('Espaço pega, setas escolhem só colunas válidas e Espaço solta', async () => {
+    const { fetch, card } = await montar();
+    const user = userEvent.setup();
+    card.focus();
+
+    await user.keyboard(' ');
+    expect(anuncio()).toHaveTextContent('OS #7 pega. Coluna: Em andamento');
+    // De ABERTA só valem Em andamento e Cancelada (RN5): a seta pula Concluída.
+    await user.keyboard('{ArrowRight}');
+    expect(anuncio()).toHaveTextContent('Coluna: Cancelada');
+    await user.keyboard('{ArrowRight}');
+    expect(anuncio()).toHaveTextContent('Coluna: Em andamento');
+
+    await user.keyboard(' ');
+    await waitFor(() => expect(patches(fetch)).toHaveLength(1));
+    expect(patches(fetch)[0][1].body).toBe(JSON.stringify({ status: 'EM_ANDAMENTO' }));
+    expect(anuncio()).toHaveTextContent('OS #7 movida para Em andamento');
+  });
+
+  test('Esc cancela sem mudar o status', async () => {
+    const { fetch, card } = await montar();
+    const user = userEvent.setup();
+    card.focus();
+    await user.keyboard(' {ArrowRight}{Escape}');
+    expect(anuncio()).toHaveTextContent('Movimento da OS #7 cancelado');
+    expect(patches(fetch)).toHaveLength(0);
+    expect(document.querySelector('.coluna-alvo')).toBeNull();
+  });
+
+  test('enquanto o card está pego, a coluna escolhida fica destacada', async () => {
+    const { card } = await montar();
+    const user = userEvent.setup();
+    card.focus();
+    await user.keyboard(' ');
+    const emAndamento = screen.getByRole('heading', { name: 'Em andamento' }).closest('.coluna');
+    expect(emAndamento).toHaveClass('coluna-alvo');
+  });
+
+  test('Espaço num botão do card continua sendo clique, não pega o card', async () => {
+    const { fetch } = await montar();
+    const user = userEvent.setup();
+    screen.getByRole('button', { name: 'Iniciar' }).focus();
+    await user.keyboard(' ');
+    await waitFor(() => expect(patches(fetch)).toHaveLength(1));
+    expect(anuncio()).toHaveTextContent('');
+  });
+
+  test('todos os cards entram na ordem do Tab', async () => {
+    const { card } = await montar();
+    expect(card).toHaveAttribute('tabindex', '0');
   });
 });

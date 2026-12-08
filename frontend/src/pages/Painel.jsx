@@ -21,6 +21,8 @@ export default function Painel() {
   const [busca, setBusca] = useState('');
   const [arrastando, setArrastando] = useState(null); // OS sendo arrastada
   const [alvo, setAlvo] = useState(null); // coluna sob o cursor
+  const [teclado, setTeclado] = useState(false); // true quando o card foi pego pelo teclado (#32)
+  const [anuncio, setAnuncio] = useState(''); // texto lido pelo leitor de tela (aria-live)
   const [movido, setMovido] = useState(null); // id da OS que acabou de mudar de coluna (só ela anima)
 
   async function mudarStatus(ordem, status) {
@@ -41,6 +43,51 @@ export default function Painel() {
     setArrastando(null);
     setAlvo(null);
     if (ordem && podeSoltar(ordem.status, status)) mudarStatus(ordem, status);
+  }
+
+  // Mover pelo teclado (issue #32): Espaço pega, setas escolhem a coluna, Espaço solta, Esc cancela.
+  // As colunas oferecidas vêm de podeSoltar (lib/kanban.js): a mesma regra do arrastar.
+  function teclar(e, ordem) {
+    if (e.target !== e.currentTarget) return; // Espaço/Enter nos botões e no link continuam normais
+    const opcoes = COLUNAS.filter((s) => podeSoltar(ordem.status, s));
+    const pegou = teclado && arrastando?.id === ordem.id;
+
+    if (e.key === ' ' && !pegou) {
+      e.preventDefault();
+      if (opcoes.length === 0) {
+        setAnuncio(`OS #${ordem.id} está ${STATUS_LABEL[ordem.status]} e não pode mudar de coluna.`);
+        return;
+      }
+      setArrastando(ordem);
+      setAlvo(opcoes[0]);
+      setTeclado(true);
+      setAnuncio(
+        `OS #${ordem.id} pega. Coluna: ${STATUS_LABEL[opcoes[0]]}. ` +
+          `Use as setas para escolher, Espaço para soltar e Esc para cancelar.`
+      );
+      return;
+    }
+    if (!pegou) return;
+
+    if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault();
+      const passo = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : -1;
+      const i = (opcoes.indexOf(alvo) + passo + opcoes.length) % opcoes.length;
+      setAlvo(opcoes[i]);
+      setAnuncio(`Coluna: ${STATUS_LABEL[opcoes[i]]}.`);
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault();
+      const destino = alvo;
+      setTeclado(false);
+      setAnuncio(`OS #${ordem.id} movida para ${STATUS_LABEL[destino]}.`);
+      soltar(destino);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      setTeclado(false);
+      setArrastando(null);
+      setAlvo(null);
+      setAnuncio(`Movimento da OS #${ordem.id} cancelado.`);
+    }
   }
 
   const visiveis = ordens ? filtrarOrdens(ordens, busca) : null;
@@ -96,7 +143,12 @@ export default function Painel() {
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
         />
-        <span className="dica-arrastar">Arraste um card para mudar o status</span>
+        <span className="dica-arrastar" id="dica-teclado">
+          Arraste um card para mudar o status (no teclado: Espaço, setas, Espaço)
+        </span>
+        <p className="so-leitor" aria-live="assertive">
+          {anuncio}
+        </p>
       </div>
 
       {carregando && !ordens && <Carregando />}
@@ -137,6 +189,18 @@ export default function Painel() {
                   <CardInclinavel key={o.id} arrastando={arrastando?.id === o.id} entrar={movido === o.id}>
                     <article
                       className={`card-os ${arrastando?.id === o.id ? 'card-arrastando' : ''}`}
+                      tabIndex={0}
+                      aria-label={`OS #${o.id}, ${o.descricaoProblema}, ${STATUS_LABEL[o.status]}`}
+                      aria-describedby="dica-teclado"
+                      onKeyDown={(e) => teclar(e, o)}
+                      onBlur={(e) => {
+                        // Sair do card com Tab no meio do movimento cancela, para não ficar "preso".
+                        if (teclado && arrastando?.id === o.id && e.target === e.currentTarget) {
+                          setTeclado(false);
+                          setArrastando(null);
+                          setAlvo(null);
+                        }
+                      }}
                       draggable={PROXIMOS[o.status].length > 0}
                       onDragStart={(e) => {
                         e.dataTransfer.effectAllowed = 'move';

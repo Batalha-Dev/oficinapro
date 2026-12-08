@@ -8,6 +8,7 @@ import { usePode3D } from '../components/3d/usePode3D.js';
 import { ATOS, COR_ATO, atoDoProgresso } from '../lib/vitrine.js';
 import SeletorPintura from '../components/3d/SeletorPintura.jsx';
 import { PINTURA_PADRAO } from '../lib/pintura.js';
+import Botao3D from '../components/3d/Botao3D.jsx';
 
 // Alias com maiúscula: o ESLint do projeto (sem plugin React) não enxerga uso em <motion.div>.
 const MotionDiv = motion.div;
@@ -100,9 +101,12 @@ export default function Vitrine() {
             <br />
             do portão à entrega.
           </p>
-          <Link to="/" className="vitrine-botao">
-            Entrar <span aria-hidden="true">●</span>
-          </Link>
+          <div className="vitrine-acoes">
+            <Botao3D className="botao-3d-vitrine" />
+            <Link to="/" className="vitrine-botao">
+              Entrar <span aria-hidden="true">●</span>
+            </Link>
+          </div>
         </header>
 
         <nav className="vitrine-progresso" aria-label="Etapas">
