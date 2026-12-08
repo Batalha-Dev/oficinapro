@@ -1670,6 +1670,26 @@ textarea:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* Kanban pelo teclado (issue #32) */
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.card-os:focus-visible {
+  outline: 3px solid var(--primaria);
+  outline-offset: 2px;
+}
+.card-acoes .btn:focus-visible {
+  outline: 2px solid var(--primaria);
+  outline-offset: 2px;
+}
 /* Botão de plano B do 3D (issue #30) */
 .botao-3d {
   display: inline-flex;
