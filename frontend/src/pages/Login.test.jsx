@@ -19,7 +19,11 @@ describe('<Login />', () => {
     const dados = { token: 't1', usuario: { id: 1, nome: 'Mecânico' } };
     vi.spyOn(globalThis, 'fetch').mockReturnValue(resposta(200, dados));
     const onEntrar = vi.fn();
-    render(<MemoryRouter><Login onEntrar={onEntrar} /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <Login onEntrar={onEntrar} />
+      </MemoryRouter>
+    );
     await preencher();
     expect(onEntrar).toHaveBeenCalledWith(dados);
     expect(sessao.ler().token).toBe('t1');
@@ -28,7 +32,11 @@ describe('<Login />', () => {
   test('login errado mostra a mensagem do servidor e não entra', async () => {
     vi.spyOn(globalThis, 'fetch').mockReturnValue(resposta(401, { erro: 'E-mail ou senha incorretos' }));
     const onEntrar = vi.fn();
-    render(<MemoryRouter><Login onEntrar={onEntrar} /></MemoryRouter>);
+    render(
+      <MemoryRouter>
+        <Login onEntrar={onEntrar} />
+      </MemoryRouter>
+    );
     await preencher();
     expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos');
     expect(onEntrar).not.toHaveBeenCalled();

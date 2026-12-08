@@ -2,10 +2,26 @@
 // Fica fora dos componentes 3D para poder ser testado sem WebGL.
 
 export const ATOS = [
-  { id: 'chegada', titulo: 'O carro chega', texto: 'Cliente e veículo cadastrados em segundos. Placa Mercosul validada na hora.' },
-  { id: 'os', titulo: 'Vira uma OS', texto: 'Diagnóstico, peças e mão de obra numa ordem de serviço com valor calculado.' },
-  { id: 'kanban', titulo: 'Anda pelo quadro', texto: 'Aberta, em andamento, concluída. A oficina inteira vê o mesmo quadro.' },
-  { id: 'entrega', titulo: 'Sai entregue', texto: 'Histórico completo do veículo. Na próxima visita, você já sabe tudo.' },
+  {
+    id: 'chegada',
+    titulo: 'O carro chega',
+    texto: 'Cliente e veículo cadastrados em segundos. Placa Mercosul validada na hora.',
+  },
+  {
+    id: 'os',
+    titulo: 'Vira uma OS',
+    texto: 'Diagnóstico, peças e mão de obra numa ordem de serviço com valor calculado.',
+  },
+  {
+    id: 'kanban',
+    titulo: 'Anda pelo quadro',
+    texto: 'Aberta, em andamento, concluída. A oficina inteira vê o mesmo quadro.',
+  },
+  {
+    id: 'entrega',
+    titulo: 'Sai entregue',
+    texto: 'Histórico completo do veículo. Na próxima visita, você já sabe tudo.',
+  },
 ];
 
 // Cor de cada etapa = mesmas cores de status do painel.

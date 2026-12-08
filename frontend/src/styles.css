@@ -1284,7 +1284,9 @@ textarea:hover {
   background: linear-gradient(#0e0f12 30%, rgb(14 15 18 / 0%));
 }
 .vitrine-marca {
-  font: 700 1.6rem/1 'Barlow Condensed', var(--fonte);
+  font:
+    700 1.6rem/1 'Barlow Condensed',
+    var(--fonte);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1307,11 +1309,15 @@ textarea:hover {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   text-decoration: none;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background 0.2s;
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    background 0.2s;
 }
 .vitrine-botao span {
   color: var(--cor-ato);
-  transition: color 0.6s, transform 0.2s;
+  transition:
+    color 0.6s,
+    transform 0.2s;
 }
 .vitrine-botao:hover {
   transform: translateY(-2px);
@@ -1400,7 +1406,9 @@ textarea:hover {
   margin: 0 0 1.2rem;
 }
 .vitrine-titulo {
-  font: 700 clamp(3.4rem, 12vw, 11rem)/0.84 'Barlow Condensed', var(--fonte);
+  font:
+    700 clamp(3.4rem, 12vw, 11rem)/0.84 'Barlow Condensed',
+    var(--fonte);
   text-transform: uppercase;
   letter-spacing: -0.015em;
   margin: 0;
@@ -1442,7 +1450,9 @@ textarea:hover {
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
 }
 .vitrine-ato-cartao h2 {
-  font: 700 clamp(2rem, 3.4vw, 2.8rem)/0.95 'Barlow Condensed', var(--fonte);
+  font:
+    700 clamp(2rem, 3.4vw, 2.8rem)/0.95 'Barlow Condensed',
+    var(--fonte);
   text-transform: uppercase;
   letter-spacing: 0;
   color: var(--papel);
