@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Suspense, lazy, useEffect, useState } from 'react';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { sessao } from './api/client.js';
 import Layout from './components/Layout.jsx';
 import Login from './pages/Login.jsx';
@@ -10,7 +10,11 @@ import VeiculoHistorico from './pages/VeiculoHistorico.jsx';
 import OrdemDetalhe from './pages/OrdemDetalhe.jsx';
 import MedidorFPS from './components/3d/MedidorFPS.jsx';
 
+// A vitrine traz o three.js: só é baixada por quem abre /inicio.
+const Vitrine = lazy(() => import('./pages/Vitrine.jsx'));
+
 export default function App() {
+  const { pathname } = useLocation();
   const [usuario, setUsuario] = useState(() => sessao.ler()?.usuario ?? null);
 
   // A API dispara este evento quando recebe 401 (token vencido ou inválido).
@@ -19,6 +23,15 @@ export default function App() {
     window.addEventListener('oficinapro:sessao-expirada', sair);
     return () => window.removeEventListener('oficinapro:sessao-expirada', sair);
   }, []);
+
+  // Vitrine é pública: aparece com ou sem login.
+  if (pathname === '/inicio')
+    return (
+      <Suspense fallback={<div className="vitrine" />}>
+        <Vitrine />
+        <MedidorFPS />
+      </Suspense>
+    );
 
   if (!usuario)
     return (

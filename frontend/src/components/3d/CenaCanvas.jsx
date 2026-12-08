@@ -12,7 +12,13 @@ export default function CenaCanvas({ children, animar, camera, onDesempenhoRuim 
     >
       {/* Só desiste do 3D depois de várias quedas seguidas e nunca com a aba escondida:
           aba em segundo plano desacelera o navegador e não significa PC fraco. */}
+      {/* bounds: só conta como queda abaixo de 24 FPS de média. O padrão (50) desligava o 3D
+          por engasgos curtos, como um print de tela ou trocar de monitor no projetor.
+          ms × iterations = média de 5 s: um congelamento de 1 s não derruba a média. */}
       <PerformanceMonitor
+        ms={500}
+        iterations={10}
+        bounds={() => [24, 60]}
         flipflops={3}
         onFallback={() => {
           if (!document.hidden) onDesempenhoRuim?.();

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api, sessao } from '../api/client.js';
 
 export default function Login({ onEntrar }) {
@@ -72,6 +73,9 @@ export default function Login({ onEntrar }) {
         <button className="btn btn-primario btn-largo" disabled={enviando}>
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
+        <Link to="/inicio" className="login-vitrine">
+          Conheça o OficinaPro →
+        </Link>
       </form>
     </main>
   );
