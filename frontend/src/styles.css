@@ -1670,6 +1670,42 @@ textarea:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* Botão de plano B do 3D (issue #30) */
+.botao-3d {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  background: transparent;
+  color: rgb(255 255 255 / 70%);
+  font: 600 0.8rem var(--fonte);
+  cursor: pointer;
+}
+.botao-3d-ligado {
+  border-color: var(--primaria);
+  background: color-mix(in srgb, var(--primaria) 25%, transparent);
+  color: #fff;
+}
+.botao-3d:focus-visible {
+  outline: 2px solid var(--primaria);
+  outline-offset: 2px;
+}
+.botao-3d:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vitrine-acoes {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.botao-3d-vitrine {
+  padding: 0.6rem 0.9rem;
+  backdrop-filter: blur(8px);
+}
 /* Login com a cena 3D ao fundo (issue #20) */
 .login-cena {
   position: absolute !important;
