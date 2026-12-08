@@ -1,7 +1,9 @@
-import { lazy, useMemo } from 'react';
+import { lazy, useMemo, useState } from 'react';
 import Cena from './Cena.jsx';
 import { usePode3D } from './usePode3D.js';
 import { PECAS, pecasDaOS } from '../../lib/pecas.js';
+import { PINTURA_PADRAO } from '../../lib/pintura.js';
+import SeletorPintura from './SeletorPintura.jsx';
 
 // O conteúdo 3D (three.js, drei, modelo) só é baixado quando a cena abre: o painel continua leve.
 const CenaOS = lazy(() => import('./CenaOS.jsx'));
@@ -12,7 +14,8 @@ const CenaOS = lazy(() => import('./CenaOS.jsx'));
  * Sem WebGL, fica só a legenda — que é a mesma informação em 2D.
  */
 export default function VisualizadorOS({ itens, selecionada, onSelecionar }) {
-  const { animar } = usePode3D();
+  const { pode, animar } = usePode3D();
+  const [pintura, setPintura] = useState(PINTURA_PADRAO);
   const mapa = useMemo(() => pecasDaOS(itens), [itens]);
   const ids = Object.keys(mapa);
 
@@ -44,7 +47,11 @@ export default function VisualizadorOS({ itens, selecionada, onSelecionar }) {
 
   return (
     <div className="painel visualizador">
-      <h2>Peças no carro</h2>
+      <div className="visualizador-topo">
+        <h2>Peças no carro</h2>
+        {/* Só faz sentido com o carro 3D na tela. */}
+        {pode && <SeletorPintura valor={pintura} onMudar={setPintura} />}
+      </div>
       <Cena
         className="visualizador-cena"
         altura="300px"
@@ -56,6 +63,7 @@ export default function VisualizadorOS({ itens, selecionada, onSelecionar }) {
           pecas={selecionada ? { [selecionada]: cores[selecionada] } : cores}
           onPeca={alternar}
           girar={animar && !selecionada}
+          pintura={pintura}
         />
       </Cena>
       {legenda}

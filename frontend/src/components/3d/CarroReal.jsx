@@ -1,7 +1,8 @@
-import { forwardRef, useLayoutEffect, useMemo } from 'react';
+import { forwardRef, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { Box3, Color, Group, Vector3 } from 'three';
+import { indiceDaPintura, materialDaVariante } from '../../lib/pintura.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { PECAS } from '../../lib/pecas.js';
 
@@ -26,7 +27,8 @@ function comKtx2(gl) {
  * Carro realista ("Car Concept", Khronos, CC-BY 4.0; créditos em public/modelos/carro-conceito/CREDITOS.md).
  * - `rodasRef.current[i]` recebe os grupos das 4 rodas (dianteiras primeiro) para girá-las de fora;
  * - `pecas = { motor: '#cor', freio: '#cor' }` acende as peças (ids de lib/pecas.js) nessa cor;
- * - `onPeca(id)` é chamado ao clicar numa peça acesa.
+ * - `onPeca(id)` é chamado ao clicar numa peça acesa;
+ * - `pintura` ('carmim' | 'perola' | 'grafite', lib/pintura.js) troca a variante de pintura sem recarregar o modelo.
  */
 
 // Peça de um objeto: o prefixo mais longo que casa com ele ou com um ancestral
@@ -47,9 +49,12 @@ function pecaDoObjeto(obj) {
   return melhor;
 }
 
-const CarroReal = forwardRef(function CarroReal({ pecas = {}, onPeca, rodasRef }, ref) {
+const CarroReal = forwardRef(function CarroReal({ pecas = {}, onPeca, rodasRef, pintura }, ref) {
   const gl = useThree((s) => s.gl);
-  const { scene } = useGLTF(URL_CARRO, DRACO, false, comKtx2(gl));
+  const invalidate = useThree((s) => s.invalidate);
+  const { scene, parser } = useGLTF(URL_CARRO, DRACO, false, comKtx2(gl));
+  // Muda quando a pintura termina de trocar, para o destaque de peças ser reaplicado nos materiais novos.
+  const [versaoPintura, setVersaoPintura] = useState(0);
 
   // Clona para poder ter mais de um carro na página e normaliza escala e posição.
   const { modelo, escala, deslocamento, rodas, materiais } = useMemo(() => {
@@ -102,6 +107,48 @@ const CarroReal = forwardRef(function CarroReal({ pecas = {}, onPeca, rodasRef }
     if (rodasRef) rodas.forEach((r, i) => (rodasRef.current[i] = r));
   }, [rodas, rodasRef]);
 
+  // Troca a pintura (#38): cada mesh com KHR_materials_variants recebe o material da variante,
+  // pedido ao parser do glTF (que guarda em cache: a 2ª troca para a mesma cor é instantânea).
+  // O modelo não é recarregado; o material novo é clonado porque o destaque de peças altera o brilho.
+  useEffect(() => {
+    const indice = indiceDaPintura(pintura);
+    if (indice < 0 || !parser) return;
+    let cancelado = false;
+    const trocas = [];
+    modelo.traverse((o) => {
+      const mapeamentos = o.isMesh && o.userData.gltfExtensions?.KHR_materials_variants?.mappings;
+      const idx = mapeamentos && materialDaVariante(mapeamentos, indice);
+      if (idx == null) return;
+      trocas.push(
+        parser.getDependency('material', idx).then((mat) => {
+          if (cancelado) return;
+          const antigo = o.material;
+          o.material = mat;
+          parser.assignFinalMaterial(o);
+          o.material = o.material.clone();
+          if (o.material.emissive) {
+            o.material.userData.emissiveOriginal = o.material.emissive.clone();
+            o.material.userData.intensidadeOriginal = o.material.emissiveIntensity;
+          }
+          // A lista de materiais por peça (destaque) passa a apontar para o material novo.
+          for (const lista of Object.values(materiais)) {
+            const i = lista.indexOf(antigo);
+            if (i >= 0) lista.splice(i, 1, o.material);
+          }
+          antigo.dispose();
+        })
+      );
+    });
+    Promise.all(trocas).then(() => {
+      if (cancelado) return;
+      setVersaoPintura((v) => v + 1);
+      invalidate();
+    });
+    return () => {
+      cancelado = true;
+    };
+  }, [pintura, modelo, parser, materiais, invalidate]);
+
   // Acende as peças pedidas com brilho na cor da peça; as outras voltam ao original.
   useLayoutEffect(() => {
     for (const [peca, lista] of Object.entries(materiais)) {
@@ -111,7 +158,7 @@ const CarroReal = forwardRef(function CarroReal({ pecas = {}, onPeca, rodasRef }
         mat.emissiveIntensity = cor ? 1.4 : mat.userData.intensidadeOriginal;
       }
     }
-  }, [pecas, materiais]);
+  }, [pecas, materiais, versaoPintura]);
 
   function clicar(e) {
     const peca = e.object.userData.peca;

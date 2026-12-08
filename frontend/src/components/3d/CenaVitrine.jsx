@@ -36,7 +36,7 @@ function Piso() {
  * Tudo que se move com o scroll e o mouse.
  * `progresso` e `mouse` são refs (não estado) para não re-renderizar o React a cada frame.
  */
-export default function CenaVitrine({ progresso, mouse }) {
+export default function CenaVitrine({ progresso, mouse, pintura }) {
   const carro = useRef();
   const rodas = useRef([]);
   const luz = useRef();
@@ -81,7 +81,7 @@ export default function CenaVitrine({ progresso, mouse }) {
       <spotLight ref={destaque} position={[0, 7, 0]} angle={0.5} penumbra={0.8} intensity={60} />
       {/* Enquanto o modelo real (3,4 MB) carrega, o carro feito no código ocupa o lugar. */}
       <Suspense fallback={<Carro ref={carro} rodasRef={rodas} />}>
-        <CarroReal ref={carro} rodasRef={rodas} />
+        <CarroReal ref={carro} rodasRef={rodas} pintura={pintura} />
       </Suspense>
       <ContactShadows position={[0, 0.012, 0]} opacity={0.75} scale={14} blur={2.2} far={2.5} resolution={512} />
       <Piso />
