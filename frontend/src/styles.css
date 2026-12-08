@@ -1218,6 +1218,8 @@ textarea:hover {
   .kanban-3d .coluna-alvo {
     transform: none;
   }
+}
+
 /* Medidor de FPS (?fps na URL) — issue #19 */
 .medidor-fps {
   position: fixed;
