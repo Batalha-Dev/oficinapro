@@ -5,7 +5,7 @@ Dupla: **Gerente** (Batalha-Dev) e **Colega** (Joao-Vitor-v). Cada um apresenta 
 ## Antes de entrar na sala (checklist)
 
 - [ ] Docker Desktop aberto e "Engine running".
-- [ ] `npm run demo:reset` (ou `powershell -File scripts\reset-demo.ps1`). Banco limpo, OS de #1 a #5.
+- [ ] `npm run demo:reset` (ou `powershell -File scripts\reset-demo.ps1`). Banco limpo, OS de #1 a #6 (a #6 acende todas as peças do carro no visualizador).
 - [ ] `npm run dev`, com http://localhost:5173 aberto e **deslogado** (a tela de login tem a cena 3D).
 - [ ] Abrir `http://localhost:5173/?fps` uma vez e conferir: **30 FPS ou mais** estáveis. Se ficar abaixo, ativar o plano B do 3D já antes de começar (veja abaixo).
 - [ ] Janela do navegador em primeiro plano e **sem economia de energia** (aba oculta ou bateria fraca derrubam o FPS).
@@ -32,7 +32,7 @@ Dupla: **Gerente** (Batalha-Dev) e **Colega** (Joao-Vitor-v). Cada um apresenta 
 
 | Problema na hora | Ação | Quem |
 |---|---|---|
-| **3D travando ou FPS < 30** | No console: `localStorage.setItem('oficinapro:3d','off')` e recarregar. Todas as telas ficam em 2D e o resto da demo segue igual. | Colega |
+| **3D travando ou FPS < 30** | Clicar no botão **3D** no topo (painel ou vitrine, PR #40): as cenas viram 2D na hora. Sem o botão: `localStorage.setItem('oficinapro:3d','off')` no console e recarregar. | Colega |
 | **3D não aparece** (sem WebGL no PC da sala) | Nada a fazer: a versão 2D entra sozinha. Mostrar o 3D pelos prints `docs/telas/06-login-3d.png` e `07-painel-kanban-3d.png`. | Gerente |
 | Dados bagunçados ou IDs diferentes | `npm run demo:reset` (≈ 20 s) | Colega |
 | Docker não sobe | Mostrar os prints em `docs/telas/` e explicar o caso do socket órfão (item 4 da documentação de IA) | Gerente |
