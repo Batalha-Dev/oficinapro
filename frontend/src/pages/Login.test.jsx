@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -18,7 +19,7 @@ describe('<Login />', () => {
     const dados = { token: 't1', usuario: { id: 1, nome: 'Mecânico' } };
     vi.spyOn(globalThis, 'fetch').mockReturnValue(resposta(200, dados));
     const onEntrar = vi.fn();
-    render(<Login onEntrar={onEntrar} />);
+    render(<MemoryRouter><Login onEntrar={onEntrar} /></MemoryRouter>);
     await preencher();
     expect(onEntrar).toHaveBeenCalledWith(dados);
     expect(sessao.ler().token).toBe('t1');
@@ -27,7 +28,7 @@ describe('<Login />', () => {
   test('login errado mostra a mensagem do servidor e não entra', async () => {
     vi.spyOn(globalThis, 'fetch').mockReturnValue(resposta(401, { erro: 'E-mail ou senha incorretos' }));
     const onEntrar = vi.fn();
-    render(<Login onEntrar={onEntrar} />);
+    render(<MemoryRouter><Login onEntrar={onEntrar} /></MemoryRouter>);
     await preencher();
     expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos');
     expect(onEntrar).not.toHaveBeenCalled();
