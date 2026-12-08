@@ -133,6 +133,6 @@ Prefixo `/api`. Todas as rotas, exceto `/auth/login` e `/health`, exigem `Author
 | Sintoma | Solução |
 |---|---|
 | `Can't reach database server` | O Docker não está rodando. Abra o Docker Desktop e rode `npm run db:up`. |
-| Porta 5432 ocupada | Há um PostgreSQL local instalado. Pare o serviço dele ou mude a porta no `docker-compose.yml` e no `.env`. |
+| Porta 5432 ocupada (erro 500 no login, "Authentication failed") | Há um PostgreSQL instalado no Windows respondendo na mesma porta. Crie um `.env` na raiz com `DB_PORTA=5433`, troque `5432` por `5433` no `backend/.env` e rode `docker compose up -d`. |
 | Volta para a tela de login sozinho | A sessão (8 h) expirou ou o `JWT_SECRET` mudou. Entre de novo. |
 | Frontend mostra "Não foi possível conectar à API" | O backend não subiu. Veja o terminal do `npm run dev`. |
