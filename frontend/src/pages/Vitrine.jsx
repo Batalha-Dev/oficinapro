@@ -6,6 +6,8 @@ import Cena from '../components/3d/Cena.jsx';
 import CenaVitrine from '../components/3d/CenaVitrine.jsx';
 import { usePode3D } from '../components/3d/usePode3D.js';
 import { ATOS, COR_ATO, atoDoProgresso } from '../lib/vitrine.js';
+import SeletorPintura from '../components/3d/SeletorPintura.jsx';
+import { PINTURA_PADRAO } from '../lib/pintura.js';
 import Botao3D from '../components/3d/Botao3D.jsx';
 
 // Alias com maiúscula: o ESLint do projeto (sem plugin React) não enxerga uso em <motion.div>.
@@ -35,7 +37,8 @@ function Marcas() {
 
 // Página pública de abertura (#15): a história de uma OS contada pelo scroll sobre uma cena 3D.
 export default function Vitrine() {
-  const { animar } = usePode3D();
+  const { pode, animar } = usePode3D();
+  const [pintura, setPintura] = useState(PINTURA_PADRAO);
   const raiz = useRef();
   const progresso = useRef(0);
   const mouse = useRef({ x: 0, y: 0 });
@@ -85,9 +88,11 @@ export default function Vitrine() {
           camera={{ position: [3, 2.4, 7] }}
           reserva={<div className="vitrine-cena vitrine-cena-2d" aria-hidden="true" />}
         >
-          <CenaVitrine progresso={progresso} mouse={mouse} />
+          <CenaVitrine progresso={progresso} mouse={mouse} pintura={pintura} />
         </Cena>
         <div className="vitrine-grao" aria-hidden="true" />
+        {/* Escolha da pintura do carro (#38): fica fixa no canto enquanto a página rola. */}
+        {pode && <SeletorPintura className="vitrine-pintura" valor={pintura} onMudar={setPintura} />}
 
         <header className="vitrine-topo">
           <span className="vitrine-marca">OficinaPro</span>

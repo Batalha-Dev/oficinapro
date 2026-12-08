@@ -1670,6 +1670,51 @@ textarea:hover {
   font-variant-numeric: tabular-nums;
 }
 
+/* Escolha da pintura do carro 3D (issue #38) */
+.seletor-pintura {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.seletor-pintura-cor {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid rgb(255 255 255 / 85%);
+  background: var(--amostra);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 25%);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.seletor-pintura-cor:hover {
+  transform: scale(1.1);
+}
+.seletor-pintura-cor[aria-pressed='true'] {
+  box-shadow:
+    0 0 0 2px var(--primaria),
+    0 0 0 4px rgb(255 255 255 / 70%);
+}
+.seletor-pintura-cor:focus-visible {
+  outline: 2px solid var(--primaria);
+  outline-offset: 3px;
+}
+.visualizador-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.vitrine-pintura {
+  position: fixed;
+  right: var(--margem, 24px);
+  bottom: 1.6rem;
+  z-index: 3;
+  padding: 0.5rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(14 15 18 / 55%);
+  backdrop-filter: blur(8px);
+}
 /* Kanban pelo teclado (issue #32) */
 .so-leitor {
   position: absolute;
