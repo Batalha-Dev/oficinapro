@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { lazy, useState } from 'react';
 import { api, sessao } from '../api/client.js';
+import Cena from '../components/3d/Cena.jsx';
+import { usePode3D } from '../components/3d/usePode3D.js';
+
+// Lazy: o carro usa @react-three/fiber, que só deve ser baixado se houver 3D.
+const CarroLogin = lazy(() => import('../components/3d/CarroLogin.jsx'));
 
 export default function Login({ onEntrar }) {
   const [form, setForm] = useState({ email: '', senha: '' });
   const [falha, setFalha] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const { animar } = usePode3D();
 
   async function enviar(e) {
     e.preventDefault();
@@ -23,6 +29,10 @@ export default function Login({ onEntrar }) {
 
   return (
     <main className="login">
+      {/* Sem WebGL (ou PC lento) a reserva é null e fica só o gradiente 2D do .login */}
+      <Cena className="login-cena" rotulo="Carro girando num elevador de oficina" camera={{ position: [0, 1.6, 10] }}>
+        <CarroLogin animar={animar} />
+      </Cena>
       <div className="login-faixa" aria-hidden="true" />
       <form className="login-cartao form" onSubmit={enviar}>
         <div className="login-marca">
