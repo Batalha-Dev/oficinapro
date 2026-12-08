@@ -148,6 +148,14 @@ export default function Vitrine() {
             <Link to="/" className="vitrine-botao vitrine-botao-grande">
               Entrar no painel <span aria-hidden="true">→</span>
             </Link>
+            {/* Crédito exigido pela licença CC-BY 4.0 do modelo 3D. */}
+            <p className="vitrine-creditos">
+              Modelo 3D “Car Concept” — Khronos Group, a partir de um modelo em domínio público de Unity Fan.{' '}
+              <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
+                CC-BY 4.0
+              </a>
+              . Logotipo removido.
+            </p>
           </section>
         </main>
       </div>
