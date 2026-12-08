@@ -1180,6 +1180,13 @@ textarea:hover {
   }
 }
 
+/* Cena 3D: placeholder enquanto o three.js carrega (#14) */
+.cena-carregando {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 60%, #2a2d33, #14161a 70%);
+}
+
 /* Transições e microanimações (issue #21): todas abaixo de 300 ms */
 .pagina {
   animation: pagina-entrar 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
