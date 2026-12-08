@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import Botao3D from './3d/Botao3D.jsx';
 
 const links = [
   { to: '/', label: 'Ordens de serviço', end: true },
@@ -35,6 +36,7 @@ export default function Layout({ usuario, onSair }) {
           ))}
         </nav>
         <div className="usuario">
+          <Botao3D />
           <span className="usuario-nome">{usuario?.nome}</span>
           <button className="btn btn-sm btn-sair" onClick={onSair}>
             Sair

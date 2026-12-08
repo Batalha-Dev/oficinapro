@@ -2,6 +2,15 @@ import { useEffect, useState } from 'react';
 
 const CHAVE = 'oficinapro:3d';
 const QUERY_MOVIMENTO = '(prefers-reduced-motion: reduce)';
+// O evento 'storage' só dispara nas OUTRAS abas; este avisa a aba atual (issue #30).
+export const EVENTO_3D = 'oficinapro:3d-mudou';
+
+// Liga/desliga o 3D (plano B da apresentação) e avisa todas as cenas na hora.
+export function definir3D(ligado) {
+  if (ligado) localStorage.removeItem(CHAVE);
+  else localStorage.setItem(CHAVE, 'off');
+  window.dispatchEvent(new Event(EVENTO_3D));
+}
 
 // Testa WebGL criando um canvas descartável. Alguns navegadores bloqueados lançam erro.
 export function temWebGL() {
@@ -33,9 +42,11 @@ export function usePode3D() {
     const atualizar = () => setEstado(avaliar());
     mq?.addEventListener?.('change', atualizar);
     window.addEventListener('storage', atualizar);
+    window.addEventListener(EVENTO_3D, atualizar);
     return () => {
       mq?.removeEventListener?.('change', atualizar);
       window.removeEventListener('storage', atualizar);
+      window.removeEventListener(EVENTO_3D, atualizar);
     };
   }, []);
 
