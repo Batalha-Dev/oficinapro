@@ -1715,7 +1715,6 @@ textarea:hover {
   background: rgb(14 15 18 / 55%);
   backdrop-filter: blur(8px);
 }
-}
 /* Kanban pelo teclado (issue #32) */
 .so-leitor {
   position: absolute;
