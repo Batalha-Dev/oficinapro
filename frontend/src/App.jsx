@@ -8,6 +8,7 @@ import Clientes from './pages/Clientes.jsx';
 import Veiculos from './pages/Veiculos.jsx';
 import VeiculoHistorico from './pages/VeiculoHistorico.jsx';
 import OrdemDetalhe from './pages/OrdemDetalhe.jsx';
+import MedidorFPS from './components/3d/MedidorFPS.jsx';
 
 // A vitrine traz o three.js: só é baixada por quem abre /inicio.
 const Vitrine = lazy(() => import('./pages/Vitrine.jsx'));
@@ -28,10 +29,17 @@ export default function App() {
     return (
       <Suspense fallback={<div className="vitrine" />}>
         <Vitrine />
+        <MedidorFPS />
       </Suspense>
     );
 
-  if (!usuario) return <Login onEntrar={(d) => setUsuario(d.usuario)} />;
+  if (!usuario)
+    return (
+      <>
+        <Login onEntrar={(d) => setUsuario(d.usuario)} />
+        <MedidorFPS />
+      </>
+    );
 
   const sair = () => {
     sessao.limpar();
@@ -39,15 +47,18 @@ export default function App() {
   };
 
   return (
-    <Routes>
-      <Route element={<Layout usuario={usuario} onSair={sair} />}>
-        <Route path="/" element={<Painel />} />
-        <Route path="/clientes" element={<Clientes />} />
-        <Route path="/veiculos" element={<Veiculos />} />
-        <Route path="/veiculos/:id" element={<VeiculoHistorico />} />
-        <Route path="/ordens/:id" element={<OrdemDetalhe />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+    <>
+      <MedidorFPS />
+      <Routes>
+        <Route element={<Layout usuario={usuario} onSair={sair} />}>
+          <Route path="/" element={<Painel />} />
+          <Route path="/clientes" element={<Clientes />} />
+          <Route path="/veiculos" element={<Veiculos />} />
+          <Route path="/veiculos/:id" element={<VeiculoHistorico />} />
+          <Route path="/ordens/:id" element={<OrdemDetalhe />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </>
   );
 }
