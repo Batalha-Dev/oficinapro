@@ -1560,6 +1560,60 @@ textarea:hover {
   user-select: all;
 }
 
+/* Visualizador 3D da OS (#16) */
+.visualizador {
+  margin-bottom: 1rem;
+}
+.visualizador-cena {
+  border-radius: var(--raio);
+  overflow: hidden;
+  margin: 0.6rem 0 0.8rem;
+  background: #14161a;
+}
+.visualizador-legenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.visualizador-legenda button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.visualizador-legenda button:hover,
+.visualizador-legenda button.ativa {
+  border-color: var(--cor-peca);
+  background: color-mix(in srgb, var(--cor-peca) 12%, var(--superficie));
+}
+.visualizador-legenda button:focus-visible {
+  outline: 2px solid var(--cor-peca);
+  outline-offset: 2px;
+}
+.visualizador-ponto {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--cor-peca);
+}
+.visualizador-qtd {
+  font: 600 0.75rem var(--mono);
+  color: var(--texto-suave);
+}
+.tabela-itens tr.item-marcado td {
+  background: color-mix(in srgb, var(--primaria) 10%, transparent);
+}
+
 /* Botão de plano B do 3D (issue #30) */
 .botao-3d {
   display: inline-flex;

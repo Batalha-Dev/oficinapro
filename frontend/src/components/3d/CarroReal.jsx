@@ -3,6 +3,7 @@ import { useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
 import { Box3, Color, Group, Vector3 } from 'three';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
+import { PECAS } from '../../lib/pecas.js';
 
 // Modelo e decodificadores servidos pelo próprio Vite (public/): nada vem da internet.
 export const URL_CARRO = '/modelos/carro-conceito/carro.gltf';
@@ -23,11 +24,30 @@ function comKtx2(gl) {
 
 /**
  * Carro realista ("Car Concept", Khronos, CC-BY 4.0; créditos em public/modelos/carro-conceito/CREDITOS.md).
- * Mesma interface do Carro procedural:
  * - `rodasRef.current[i]` recebe os grupos das 4 rodas (dianteiras primeiro) para girá-las de fora;
- * - `destaques = { rodaDianteira, rodaTraseira, farol, carroceria }` acende peças (usado na #16).
+ * - `pecas = { motor: '#cor', freio: '#cor' }` acende as peças (ids de lib/pecas.js) nessa cor;
+ * - `onPeca(id)` é chamado ao clicar numa peça acesa.
  */
-const CarroReal = forwardRef(function CarroReal({ destaques = {}, rodasRef }, ref) {
+
+// Peça de um objeto: o prefixo mais longo que casa com ele ou com um ancestral
+// ("WheelFrontLBrakeDisc" é freio, não roda, mesmo estando dentro de "WheelFrontL").
+function pecaDoObjeto(obj) {
+  let melhor = null;
+  let tamanho = 0;
+  for (let o = obj; o; o = o.parent) {
+    for (const [id, peca] of Object.entries(PECAS)) {
+      for (const prefixo of peca.nos) {
+        if (o.name.startsWith(prefixo) && prefixo.length > tamanho) {
+          melhor = id;
+          tamanho = prefixo.length;
+        }
+      }
+    }
+  }
+  return melhor;
+}
+
+const CarroReal = forwardRef(function CarroReal({ pecas = {}, onPeca, rodasRef }, ref) {
   const gl = useThree((s) => s.gl);
   const { scene } = useGLTF(URL_CARRO, DRACO, false, comKtx2(gl));
 
@@ -58,19 +78,17 @@ const CarroReal = forwardRef(function CarroReal({ destaques = {}, rodasRef }, re
       pivo.attach(roda);
       return pivo;
     });
+    // Materiais agrupados por peça; guarda o brilho original para poder apagar o destaque depois.
     const mats = {};
-    for (const [chave, prefixos] of Object.entries({
-      rodaDianteira: ['WheelFront'],
-      rodaTraseira: ['WheelRear'],
-      farol: ['BodyHeadlights'],
-      carroceria: ['BodyHood', 'BodyRoofPanel', 'BodyPanelsColor', 'BodyDoor'],
-    })) {
-      mats[chave] = [];
-      m.traverse((o) => {
-        if (o.isMesh && prefixos.some((p) => o.name.startsWith(p) || o.parent?.name.startsWith(p)))
-          mats[chave].push(o.material);
-      });
-    }
+    m.traverse((o) => {
+      if (!o.isMesh) return;
+      const peca = pecaDoObjeto(o);
+      o.userData.peca = peca;
+      if (!peca || !o.material.emissive) return;
+      o.material.userData.emissiveOriginal = o.material.emissive.clone();
+      o.material.userData.intensidadeOriginal = o.material.emissiveIntensity;
+      (mats[peca] ??= []).push(o.material);
+    });
     return {
       modelo: m,
       escala: e,
@@ -84,24 +102,40 @@ const CarroReal = forwardRef(function CarroReal({ destaques = {}, rodasRef }, re
     if (rodasRef) rodas.forEach((r, i) => (rodasRef.current[i] = r));
   }, [rodas, rodasRef]);
 
-  // Acende as peças pedidas (mesmo efeito do carro procedural: brilho emissivo na cor dada).
+  // Acende as peças pedidas com brilho na cor da peça; as outras voltam ao original.
   useLayoutEffect(() => {
-    for (const [chave, lista] of Object.entries(materiais)) {
-      const cor = destaques[chave];
+    for (const [peca, lista] of Object.entries(materiais)) {
+      const cor = pecas[peca];
       for (const mat of lista) {
-        if (!mat.emissive) continue;
-        mat.emissive = new Color(cor ?? '#000');
-        mat.emissiveIntensity = cor ? 1.6 : 0;
+        mat.emissive.copy(cor ? new Color(cor) : mat.userData.emissiveOriginal);
+        mat.emissiveIntensity = cor ? 1.4 : mat.userData.intensidadeOriginal;
       }
     }
-  }, [destaques, materiais]);
+  }, [pecas, materiais]);
+
+  function clicar(e) {
+    const peca = e.object.userData.peca;
+    if (!onPeca || !peca || !pecas[peca]) return;
+    e.stopPropagation();
+    onPeca(peca);
+  }
+
+  function apontar(e) {
+    const acesa = Boolean(onPeca && pecas[e.object.userData.peca]);
+    document.body.style.cursor = acesa ? 'pointer' : '';
+  }
 
   return (
     <group ref={ref}>
       {/* No arquivo o carro aponta para +z; giramos 90° para ele andar para +x como na vitrine. */}
       <group rotation-y={Math.PI / 2}>
         <group scale={escala} position={deslocamento}>
-          <primitive object={modelo} />
+          <primitive
+            object={modelo}
+            onClick={clicar}
+            onPointerMove={apontar}
+            onPointerOut={() => (document.body.style.cursor = '')}
+          />
         </group>
       </group>
     </group>
