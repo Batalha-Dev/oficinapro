@@ -1179,3 +1179,35 @@ textarea:hover {
     max-width: none;
   }
 }
+
+/* Kanban com profundidade (issue #18) */
+.kanban-3d {
+  perspective: 1400px;
+}
+.kanban-3d .coluna {
+  transform-style: preserve-3d;
+  transform: rotateX(4deg);
+  transform-origin: top center;
+  box-shadow: 0 14px 24px -18px rgb(26 28 31 / 35%);
+}
+.kanban-3d .coluna-alvo {
+  transform: rotateX(0deg) translateZ(12px);
+}
+.card-inclinavel {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.card-inclinavel .card-os:hover {
+  transform: none;
+}
+@media (max-width: 760px) {
+  .kanban-3d .coluna {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kanban-3d .coluna,
+  .kanban-3d .coluna-alvo {
+    transform: none;
+  }
+}
