@@ -41,4 +41,18 @@ describe('<Login />', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos');
     expect(onEntrar).not.toHaveBeenCalled();
   });
+
+  test('mostra o acesso de demonstração e preenche o formulário com um clique', async () => {
+    render(
+      <MemoryRouter>
+        <Login onEntrar={vi.fn()} />
+      </MemoryRouter>
+    );
+    const quadro = screen.getByRole('region', { name: 'Acesso de demonstração' });
+    expect(quadro).toHaveTextContent('mecanico@oficinapro.com');
+    expect(quadro).toHaveTextContent('oficina123');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Preencher' }));
+    expect(screen.getByLabelText('E-mail')).toHaveValue('mecanico@oficinapro.com');
+    expect(screen.getByLabelText('Senha')).toHaveValue('oficina123');
+  });
 });

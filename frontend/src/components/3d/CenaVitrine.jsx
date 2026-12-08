@@ -1,8 +1,9 @@
-import { useRef } from 'react';
+import { Suspense, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { Color, MathUtils } from 'three';
 import Carro from './Carro.jsx';
+import CarroReal from './CarroReal.jsx';
 import { COR_ATO, atoDoProgresso, posicaoCarro, anguloCamera } from '../../lib/vitrine.js';
 
 const RAIO_CAMERA = 7.5;
@@ -106,7 +107,10 @@ export default function CenaVitrine({ progresso, mouse }) {
       <Estudio />
       <pointLight ref={luz} intensity={22} distance={12} />
       <spotLight ref={destaque} position={[0, 7, 0]} angle={0.5} penumbra={0.8} intensity={60} />
-      <Carro ref={carro} rodasRef={rodas} />
+      {/* Enquanto o modelo real (3,4 MB) carrega, o carro feito no código ocupa o lugar. */}
+      <Suspense fallback={<Carro ref={carro} rodasRef={rodas} />}>
+        <CarroReal ref={carro} rodasRef={rodas} />
+      </Suspense>
       <ContactShadows position={[0, 0.012, 0]} opacity={0.75} scale={14} blur={2.2} far={2.5} resolution={512} />
       <Piso />
     </>

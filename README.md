@@ -58,7 +58,8 @@ Depois abra **http://localhost:5173** e entre com o usuário de demonstração:
 | `npm run dev` | API com nodemon + frontend Vite |
 | `npm test` | testes do backend (banco `oficina_test`) e do frontend |
 | `npm run lint` / `npm run format` | ESLint / Prettier |
-| `npm run demo:reset` | **plano B**: apaga o banco e recria tudo com os dados de demonstração (no PowerShell: `powershell -File scriptseset-demo.ps1`) |
+| `npm run demo:reset` | **plano B**: apaga o banco e recria tudo com os dados de demonstração (no PowerShell: `powershell -File scripts
+eset-demo.ps1`) |
 | `npm run db:up` / `db:down` | liga/desliga o container do banco |
 | `npm run seed --prefix backend` | recria os dados de demonstração |
 
@@ -121,6 +122,11 @@ Prefixo `/api`. Todas as rotas, exceto `/auth/login` e `/health`, exigem `Author
 - Issues fechadas automaticamente pelos commits (`Closes #n`), seguindo Semantic Commits.
 - Roteiro da apresentação: [`docs/roteiro-apresentacao.md`](docs/roteiro-apresentacao.md).
 - Especificação: [`docs/superpowers/specs/`](docs/superpowers/specs). Plano: [`docs/superpowers/plans/`](docs/superpowers/plans). Arquitetura: [`docs/arquitetura.md`](docs/arquitetura.md).
+
+## Créditos
+
+- **Modelo 3D do carro** (vitrine em `/inicio`): "Car Concept", da [Khronos Group](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), feito a partir de um modelo em domínio público de *Unity Fan*. Licença [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/). Removemos o logotipo da Khronos, que a licença não cobre. Detalhes em [`frontend/public/modelos/carro-conceito/CREDITOS.md`](frontend/public/modelos/carro-conceito/CREDITOS.md).
+- Os decodificadores Draco e Basis (`frontend/public/decoders/`) foram copiados do pacote `three` para o 3D funcionar sem internet.
 
 ## Problemas comuns
 

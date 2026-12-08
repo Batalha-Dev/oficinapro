@@ -1484,6 +1484,16 @@ textarea:hover {
   text-align: center;
   gap: 2.5rem;
 }
+.vitrine-creditos {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgb(241 239 234 / 45%);
+}
+.vitrine-creditos a {
+  color: inherit;
+}
 .login-vitrine {
   display: block;
   text-align: center;
@@ -1512,4 +1522,40 @@ textarea:hover {
   .vitrine *::before {
     transition: none !important;
   }
+}
+
+/* Acesso de demonstração no login: credenciais do seed para o professor avaliar */
+.login-demo {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px dashed var(--borda);
+  border-radius: var(--raio);
+  background: var(--superficie-2);
+}
+.login-demo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.login-demo h2 {
+  margin: 0;
+  font-size: 0.7rem;
+}
+.login-demo dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.6rem;
+  margin: 0;
+  font-size: 0.85rem;
+}
+.login-demo dt {
+  color: var(--texto-suave);
+  white-space: nowrap;
+}
+.login-demo dd {
+  margin: 0;
+  font-family: var(--mono);
+  user-select: all;
 }

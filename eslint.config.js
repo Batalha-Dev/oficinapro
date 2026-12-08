@@ -5,7 +5,15 @@ const reactHooks = require('eslint-plugin-react-hooks');
 const prettier = require('eslint-config-prettier');
 
 module.exports = [
-  { ignores: ['**/node_modules/**', '**/dist/**', '**/coverage/**', 'backend/prisma/migrations/**'] },
+  {
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/coverage/**',
+      'backend/prisma/migrations/**',
+      'frontend/public/decoders/**',
+    ],
+  },
   js.configs.recommended,
   {
     files: ['backend/**/*.js', 'eslint.config.js'],
