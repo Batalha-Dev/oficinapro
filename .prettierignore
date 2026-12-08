@@ -5,3 +5,5 @@ package-lock.json
 backend/prisma/migrations
 docs
 *.md
+frontend/public/decoders
+frontend/public/modelos

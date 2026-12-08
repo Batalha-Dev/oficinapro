@@ -1,15 +1,10 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
+import CarroReal from './CarroReal.jsx';
 
-// Carro procedural (só primitivas, nada baixado da internet: roda offline na apresentação).
-// Fica girando devagar num elevador de oficina atrás do formulário de login.
-const RODAS = [
-  [-1.1, 0.35, 0.8],
-  [1.1, 0.35, 0.8],
-  [-1.1, 0.35, -0.8],
-  [1.1, 0.35, -0.8],
-];
-
+// Fundo do login: o mesmo carro realista da vitrine (modelo local, roda offline),
+// girando devagar num elevador de oficina à direita do formulário.
 export default function CarroLogin({ animar = true }) {
   const grupo = useRef();
 
@@ -18,29 +13,31 @@ export default function CarroLogin({ animar = true }) {
   });
 
   return (
-    <group ref={grupo} position={[3.1, -1.2, 0]}>
-      {/* carroceria */}
-      <mesh position={[0, 0.75, 0]}>
-        <boxGeometry args={[3, 0.6, 1.5]} />
-        <meshStandardMaterial color="#d9480f" metalness={0.4} roughness={0.35} />
-      </mesh>
-      {/* cabine */}
-      <mesh position={[-0.15, 1.3, 0]}>
-        <boxGeometry args={[1.7, 0.55, 1.35]} />
-        <meshStandardMaterial color="#2b2f36" metalness={0.6} roughness={0.15} />
-      </mesh>
-      {RODAS.map((p) => (
-        <mesh key={p.join()} position={p} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.35, 0.35, 0.3, 24]} />
-          <meshStandardMaterial color="#111" roughness={0.8} />
+    <>
+      {/* Reflexos do metal: luzes de estúdio geradas na hora, sem HDR baixado. */}
+      <Environment resolution={128} frames={1}>
+        <Lightformer form="rect" intensity={2} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[8, 4, 1]} />
+        <Lightformer form="rect" intensity={1.2} position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[6, 1.5, 1]} />
+        <Lightformer form="ring" intensity={0.8} color="#d9480f" position={[6, 2, -4]} scale={3} />
+      </Environment>
+      <group position={[3.5, -1.2, 0]}>
+        <group ref={grupo}>
+          <CarroReal />
+        </group>
+        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
+          <circleGeometry args={[2.6, 48]} />
+          <meshStandardMaterial color="#2a2d33" roughness={0.9} />
         </mesh>
-      ))}
-      {/* elevador / piso da oficina */}
-      <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[2.6, 48]} />
-        <meshStandardMaterial color="#2a2d33" roughness={0.9} />
-      </mesh>
-      <gridHelper args={[14, 28, '#3a3e46', '#24272c']} position={[0, -0.03, 0]} />
-    </group>
+        <ContactShadows
+          position={[0, 0.005, 0]}
+          scale={7}
+          blur={2.4}
+          opacity={0.6}
+          far={2}
+          frames={animar ? Infinity : 1}
+        />
+        <gridHelper args={[14, 28, '#3a3e46', '#24272c']} position={[0, -0.02, 0]} />
+      </group>
+    </>
   );
 }

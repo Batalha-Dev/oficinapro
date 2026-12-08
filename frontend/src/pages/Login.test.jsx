@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, test, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -20,7 +21,11 @@ describe('<Login />', () => {
     const dados = { token: 't1', usuario: { id: 1, nome: 'Mecânico' } };
     vi.spyOn(globalThis, 'fetch').mockReturnValue(resposta(200, dados));
     const onEntrar = vi.fn();
-    render(<Login onEntrar={onEntrar} />);
+    render(
+      <MemoryRouter>
+        <Login onEntrar={onEntrar} />
+      </MemoryRouter>
+    );
     await preencher();
     expect(onEntrar).toHaveBeenCalledWith(dados);
     expect(sessao.ler().token).toBe('t1');
@@ -29,22 +34,48 @@ describe('<Login />', () => {
   test('login errado mostra a mensagem do servidor e não entra', async () => {
     vi.spyOn(globalThis, 'fetch').mockReturnValue(resposta(401, { erro: 'E-mail ou senha incorretos' }));
     const onEntrar = vi.fn();
-    render(<Login onEntrar={onEntrar} />);
+    render(
+      <MemoryRouter>
+        <Login onEntrar={onEntrar} />
+      </MemoryRouter>
+    );
     await preencher();
     expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos');
     expect(onEntrar).not.toHaveBeenCalled();
   });
 
+  test('mostra o acesso de demonstração e preenche o formulário com um clique', async () => {
+    render(
+      <MemoryRouter>
+        <Login onEntrar={vi.fn()} />
+      </MemoryRouter>
+    );
+    const quadro = screen.getByRole('region', { name: 'Acesso de demonstração' });
+    expect(quadro).toHaveTextContent('mecanico@oficinapro.com');
+    expect(quadro).toHaveTextContent('oficina123');
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Preencher' }));
+    expect(screen.getByLabelText('E-mail')).toHaveValue('mecanico@oficinapro.com');
+    expect(screen.getByLabelText('Senha')).toHaveValue('oficina123');
+  });
+
   test('sem WebGL o login mostra só o fundo 2D e o formulário continua lá', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    render(<Login onEntrar={vi.fn()} />);
+    render(
+      <MemoryRouter>
+        <Login onEntrar={vi.fn()} />
+      </MemoryRouter>
+    );
     expect(screen.queryByRole('img', { name: /carro/i })).not.toBeInTheDocument();
     expect(screen.getByLabelText('E-mail')).toBeInTheDocument();
   });
 
   test('com WebGL a cena 3D aparece atrás do formulário', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({});
-    render(<Login onEntrar={vi.fn()} />);
+    render(
+      <MemoryRouter>
+        <Login onEntrar={vi.fn()} />
+      </MemoryRouter>
+    );
     expect(screen.getByRole('img', { name: /carro/i })).toBeInTheDocument();
     expect(await screen.findByText('canvas-3d')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Entrar' })).toBeInTheDocument();
