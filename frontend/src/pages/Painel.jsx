@@ -4,6 +4,8 @@ import { api, STATUS_LABEL, PROXIMOS, moeda, data, formatarPlaca } from '../api/
 import { useRecurso } from '../api/useRecurso.js';
 import { Carregando, Erro, Aviso } from '../components/Estado.jsx';
 import Modal from '../components/Modal.jsx';
+import Contador from '../components/Contador.jsx';
+import Salvo from '../components/Salvo.jsx';
 import { filtrarOrdens, podeSoltar } from '../lib/kanban.js';
 
 const COLUNAS = ['ABERTA', 'EM_ANDAMENTO', 'CONCLUIDA', 'CANCELADA'];
@@ -14,6 +16,7 @@ export default function Painel() {
   const resumo = useRecurso('/resumo');
   const [aviso, setAviso] = useState(null);
   const [novaAberta, setNovaAberta] = useState(false);
+  const [salvo, setSalvo] = useState(null);
   const [busca, setBusca] = useState('');
   const [arrastando, setArrastando] = useState(null); // OS sendo arrastada
   const [alvo, setAlvo] = useState(null); // coluna sob o cursor
@@ -51,24 +54,33 @@ export default function Painel() {
         </button>
       </div>
       <Aviso mensagem={aviso} onFechar={() => setAviso(null)} />
+      <Salvo mensagem={salvo} onSumir={() => setSalvo(null)} />
 
       {resumo.dados && (
         <div className="kpis" aria-label="Números do mês">
           <div className="kpi">
             <span className="kpi-rotulo">Faturamento do mês</span>
-            <strong className="kpi-valor">{moeda(resumo.dados.faturamentoMes)}</strong>
+            <strong className="kpi-valor">
+              <Contador valor={resumo.dados.faturamentoMes} formatar={moeda} />
+            </strong>
           </div>
           <div className="kpi">
             <span className="kpi-rotulo">Concluídas no mês</span>
-            <strong className="kpi-valor">{resumo.dados.concluidasNoMes}</strong>
+            <strong className="kpi-valor">
+              <Contador valor={resumo.dados.concluidasNoMes} />
+            </strong>
           </div>
           <div className="kpi">
             <span className="kpi-rotulo">Ticket médio</span>
-            <strong className="kpi-valor">{moeda(resumo.dados.ticketMedio)}</strong>
+            <strong className="kpi-valor">
+              <Contador valor={resumo.dados.ticketMedio} formatar={moeda} />
+            </strong>
           </div>
           <div className="kpi">
             <span className="kpi-rotulo">Na oficina agora</span>
-            <strong className="kpi-valor">{resumo.dados.porStatus.ABERTA + resumo.dados.porStatus.EM_ANDAMENTO}</strong>
+            <strong className="kpi-valor">
+              <Contador valor={resumo.dados.porStatus.ABERTA + resumo.dados.porStatus.EM_ANDAMENTO} />
+            </strong>
           </div>
         </div>
       )}
@@ -173,6 +185,7 @@ export default function Painel() {
           onFechar={() => setNovaAberta(false)}
           onCriada={() => {
             setNovaAberta(false);
+            setSalvo('OS aberta');
             recarregar();
             resumo.recarregar();
           }}
