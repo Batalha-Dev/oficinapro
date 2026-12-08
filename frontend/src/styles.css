@@ -1219,3 +1219,17 @@ textarea:hover {
     transform: none;
   }
 }
+
+/* Medidor de FPS (?fps na URL) — issue #19 */
+.medidor-fps {
+  position: fixed;
+  left: 12px;
+  bottom: 12px;
+  z-index: 100;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 70%);
+  color: #69db7c;
+  font: 600 0.85rem var(--mono, monospace);
+  pointer-events: none;
+}

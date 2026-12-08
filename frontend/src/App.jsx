@@ -8,6 +8,7 @@ import Clientes from './pages/Clientes.jsx';
 import Veiculos from './pages/Veiculos.jsx';
 import VeiculoHistorico from './pages/VeiculoHistorico.jsx';
 import OrdemDetalhe from './pages/OrdemDetalhe.jsx';
+import MedidorFPS from './components/3d/MedidorFPS.jsx';
 
 export default function App() {
   const [usuario, setUsuario] = useState(() => sessao.ler()?.usuario ?? null);
@@ -19,7 +20,13 @@ export default function App() {
     return () => window.removeEventListener('oficinapro:sessao-expirada', sair);
   }, []);
 
-  if (!usuario) return <Login onEntrar={(d) => setUsuario(d.usuario)} />;
+  if (!usuario)
+    return (
+      <>
+        <Login onEntrar={(d) => setUsuario(d.usuario)} />
+        <MedidorFPS />
+      </>
+    );
 
   const sair = () => {
     sessao.limpar();
@@ -27,15 +34,18 @@ export default function App() {
   };
 
   return (
-    <Routes>
-      <Route element={<Layout usuario={usuario} onSair={sair} />}>
-        <Route path="/" element={<Painel />} />
-        <Route path="/clientes" element={<Clientes />} />
-        <Route path="/veiculos" element={<Veiculos />} />
-        <Route path="/veiculos/:id" element={<VeiculoHistorico />} />
-        <Route path="/ordens/:id" element={<OrdemDetalhe />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Route>
-    </Routes>
+    <>
+      <MedidorFPS />
+      <Routes>
+        <Route element={<Layout usuario={usuario} onSair={sair} />}>
+          <Route path="/" element={<Painel />} />
+          <Route path="/clientes" element={<Clientes />} />
+          <Route path="/veiculos" element={<Veiculos />} />
+          <Route path="/veiculos/:id" element={<VeiculoHistorico />} />
+          <Route path="/ordens/:id" element={<OrdemDetalhe />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </>
   );
 }
