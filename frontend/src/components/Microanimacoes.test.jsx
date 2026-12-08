@@ -1,5 +1,5 @@
 import { describe, expect, test, vi } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Contador from './Contador.jsx';
 import Modal from './Modal.jsx';
@@ -59,5 +59,23 @@ describe('microanimações', () => {
     act(() => vi.advanceTimersByTime(DURACAO.salvo));
     expect(onSumir).toHaveBeenCalledTimes(1);
     vi.useRealTimers();
+  });
+});
+
+describe('<Modal /> fecha uma vez só', () => {
+  test('dois Esc seguidos chamam onFechar uma vez', () => {
+    reduzirMovimento(false);
+    const onFechar = vi.fn();
+    vi.useFakeTimers();
+    render(
+      <Modal titulo="Teste" onFechar={onFechar}>
+        oi
+      </Modal>
+    );
+    fireEvent.keyDown(window, { key: 'Escape' });
+    fireEvent.keyDown(window, { key: 'Escape' });
+    act(() => vi.runAllTimers());
+    vi.useRealTimers();
+    expect(onFechar).toHaveBeenCalledTimes(1);
   });
 });

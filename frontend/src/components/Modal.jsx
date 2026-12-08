@@ -1,11 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { semMovimento, DURACAO } from '../lib/movimento.js';
 
 export default function Modal({ titulo, onFechar, children }) {
   const [saindo, setSaindo] = useState(false);
+  const fechando = useRef(false); // evita fechar duas vezes (Esc + clique durante a saída)
 
   // Toca a animação de saída antes de desmontar; sem movimento, fecha na hora.
   const fechar = useCallback(() => {
+    if (fechando.current) return;
+    fechando.current = true;
     if (semMovimento()) return onFechar();
     setSaindo(true);
     setTimeout(onFechar, DURACAO.modalSaida);
