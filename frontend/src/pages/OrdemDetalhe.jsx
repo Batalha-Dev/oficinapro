@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api, STATUS_LABEL, PROXIMOS, moeda, data, formatarPlaca } from '../api/client.js';
 import { useRecurso } from '../api/useRecurso.js';
 import { Carregando, Erro, Aviso } from '../components/Estado.jsx';
+import VisualizadorOS from '../components/3d/VisualizadorOS.jsx';
+import { pecasDaOS } from '../lib/pecas.js';
 
 const ACAO = { EM_ANDAMENTO: 'Iniciar serviço', CONCLUIDA: 'Concluir', CANCELADA: 'Cancelar OS' };
 const ITEM_VAZIO = { descricao: '', quantidade: 1, valorUnitario: '' };
@@ -12,6 +14,9 @@ export default function OrdemDetalhe() {
   const { dados: os, carregando, erro, recarregar } = useRecurso(`/ordens/${id}`);
   const [item, setItem] = useState(ITEM_VAZIO);
   const [aviso, setAviso] = useState(null);
+  const [peca, setPeca] = useState(null);
+  // Itens da peça selecionada no carro 3D ficam marcados na tabela.
+  const marcados = useMemo(() => new Set(peca && os ? (pecasDaOS(os.itens)[peca] ?? []) : []), [peca, os]);
 
   async function executar(fn) {
     setAviso(null);
@@ -58,6 +63,8 @@ export default function OrdemDetalhe() {
       </div>
       <Aviso mensagem={aviso} onFechar={() => setAviso(null)} />
 
+      <VisualizadorOS itens={os.itens} selecionada={peca} onSelecionar={setPeca} />
+
       <div className="detalhe-grid">
         <div className="painel">
           <h2>Veículo</h2>
@@ -89,7 +96,7 @@ export default function OrdemDetalhe() {
               </thead>
               <tbody>
                 {os.itens.map((i) => (
-                  <tr key={i.id}>
+                  <tr key={i.id} className={marcados.has(i.id) ? 'item-marcado' : undefined}>
                     <td data-titulo="Descrição">{i.descricao}</td>
                     <td data-titulo="Qtd">{i.quantidade}</td>
                     <td data-titulo="Unitário">{moeda(i.valorUnitario)}</td>
