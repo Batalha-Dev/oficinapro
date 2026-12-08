@@ -54,3 +54,27 @@ Cliente 1 ── N Veiculo 1 ── N OrdemServico 1 ── N ItemServico
 | Seed com `TRUNCATE … RESTART IDENTITY` | A demonstração sempre começa na OS #1. |
 | CI em Node 22 **e** 24 | Prova que o projeto roda nos dois extremos da faixa de versão exigida. |
 | Estilos em tokens CSS (`:root`) | O visual pode ser refinado depois trocando apenas variáveis. |
+
+## Desempenho do 3D e fallback 2D
+
+A experiência 3D nunca é obrigatória. A `Cena` (`frontend/src/components/3d/Cena.jsx`) cai para a versão 2D quando:
+
+| Situação | Como é detectada | Teste |
+|---|---|---|
+| Navegador sem WebGL | `temWebGL()` tenta criar um contexto `webgl2`/`webgl` | `Cena.test.jsx`, `usePode3D.test.jsx`, `Login.test.jsx` |
+| PC lento | `PerformanceMonitor` (drei) detecta quedas seguidas de FPS; nunca com a aba oculta | `Fallback.test.jsx` |
+| WebGL quebra no meio (contexto perdido) | `ProtecaoErro` (error boundary) | `Fallback.test.jsx` |
+| Plano B da apresentação | `localStorage.setItem('oficinapro:3d', 'off')` no console | `usePode3D.test.jsx`, `Fallback.test.jsx` |
+| Usuário pediu menos movimento | `prefers-reduced-motion`: a cena aparece parada | `usePode3D.test.jsx` |
+
+### Medição de FPS
+
+Abra qualquer tela com `?fps` na URL (ex.: `http://localhost:5173/?fps`) e anote o valor estável depois de uns 5 segundos, **com a janela visível e em primeiro plano** (aba oculta é desacelerada pelo navegador e dá números falsos).
+
+| Máquina | Navegador | GPU | Tela de login (3D) | Painel (kanban) |
+|---|---|---|---|---|
+| Gerente (Batalha-Dev) | _a medir_ | _a medir_ | _a medir_ | _a medir_ |
+| Colega (Joao-Vitor-v) | _a medir_ | _a medir_ | _a medir_ | _a medir_ |
+| Máquina da apresentação | _a medir no dia_ | | | |
+
+Referência: abaixo de ~30 FPS estáveis, deixe o fallback agir ou use o plano B.

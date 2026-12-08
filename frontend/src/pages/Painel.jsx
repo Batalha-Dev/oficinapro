@@ -4,6 +4,7 @@ import { api, STATUS_LABEL, PROXIMOS, moeda, data, formatarPlaca } from '../api/
 import { useRecurso } from '../api/useRecurso.js';
 import { Carregando, Erro, Aviso } from '../components/Estado.jsx';
 import Modal from '../components/Modal.jsx';
+import CardInclinavel from '../components/CardInclinavel.jsx';
 import Contador from '../components/Contador.jsx';
 import Salvo from '../components/Salvo.jsx';
 import { filtrarOrdens, podeSoltar } from '../lib/kanban.js';
@@ -100,7 +101,7 @@ export default function Painel() {
       {erro && <Erro mensagem={erro} onTentar={recarregar} />}
 
       {visiveis && (
-        <div className="kanban">
+        <div className="kanban kanban-3d">
           {COLUNAS.map((status) => {
             const lista = visiveis.filter((o) => o.status === status);
             const valida = arrastando && podeSoltar(arrastando.status, status);
@@ -131,48 +132,49 @@ export default function Painel() {
                   <p className="coluna-vazia">{busca ? 'Nada encontrado.' : 'Nenhuma OS aqui.'}</p>
                 )}
                 {lista.map((o) => (
-                  <article
-                    key={o.id}
-                    className={`card-os ${arrastando?.id === o.id ? 'card-arrastando' : ''}`}
-                    draggable={PROXIMOS[o.status].length > 0}
-                    onDragStart={(e) => {
-                      e.dataTransfer.effectAllowed = 'move';
-                      e.dataTransfer.setData('text/plain', String(o.id));
-                      setArrastando(o);
-                    }}
-                    onDragEnd={() => {
-                      setArrastando(null);
-                      setAlvo(null);
-                    }}
-                  >
-                    <Link to={`/ordens/${o.id}`} className="card-link">
-                      <div className="card-linha">
-                        <span className="placa">{formatarPlaca(o.veiculo.placa)}</span>
-                        <span className="os-num">#{o.id}</span>
-                      </div>
-                      <p className="card-desc">{o.descricaoProblema}</p>
-                      <p className="card-meta">
-                        {o.veiculo.marca} {o.veiculo.modelo} · {o.veiculo.cliente.nome}
-                      </p>
-                      <div className="card-linha">
-                        <span className="card-meta">{data(o.abertaEm)}</span>
-                        <strong className="valor">{moeda(o.valorTotal)}</strong>
-                      </div>
-                    </Link>
-                    {PROXIMOS[o.status].length > 0 && (
-                      <div className="card-acoes">
-                        {PROXIMOS[o.status].map((s) => (
-                          <button
-                            key={s}
-                            className={`btn btn-sm ${s === 'CANCELADA' ? 'btn-fantasma' : ''}`}
-                            onClick={() => mudarStatus(o, s)}
-                          >
-                            {ACAO[s]}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </article>
+                  <CardInclinavel key={o.id} arrastando={arrastando?.id === o.id}>
+                    <article
+                      className={`card-os ${arrastando?.id === o.id ? 'card-arrastando' : ''}`}
+                      draggable={PROXIMOS[o.status].length > 0}
+                      onDragStart={(e) => {
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData('text/plain', String(o.id));
+                        setArrastando(o);
+                      }}
+                      onDragEnd={() => {
+                        setArrastando(null);
+                        setAlvo(null);
+                      }}
+                    >
+                      <Link to={`/ordens/${o.id}`} className="card-link">
+                        <div className="card-linha">
+                          <span className="placa">{formatarPlaca(o.veiculo.placa)}</span>
+                          <span className="os-num">#{o.id}</span>
+                        </div>
+                        <p className="card-desc">{o.descricaoProblema}</p>
+                        <p className="card-meta">
+                          {o.veiculo.marca} {o.veiculo.modelo} · {o.veiculo.cliente.nome}
+                        </p>
+                        <div className="card-linha">
+                          <span className="card-meta">{data(o.abertaEm)}</span>
+                          <strong className="valor">{moeda(o.valorTotal)}</strong>
+                        </div>
+                      </Link>
+                      {PROXIMOS[o.status].length > 0 && (
+                        <div className="card-acoes">
+                          {PROXIMOS[o.status].map((s) => (
+                            <button
+                              key={s}
+                              className={`btn btn-sm ${s === 'CANCELADA' ? 'btn-fantasma' : ''}`}
+                              onClick={() => mudarStatus(o, s)}
+                            >
+                              {ACAO[s]}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </article>
+                  </CardInclinavel>
                 ))}
               </div>
             );
