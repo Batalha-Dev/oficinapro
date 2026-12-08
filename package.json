@@ -12,12 +12,15 @@
     "dev": "concurrently -n api,web -c blue,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
     "test": "npm test --prefix backend && npm test --prefix frontend",
     "lint": "eslint .",
-    "format": "prettier --write backend frontend eslint.config.js",
-    "format:check": "prettier --check backend frontend eslint.config.js",
-    "demo:reset": "bash scripts/reset-demo.sh"
+    "format": "prettier --write backend frontend e2e eslint.config.js",
+    "format:check": "prettier --check backend frontend e2e eslint.config.js",
+    "demo:reset": "bash scripts/reset-demo.sh",
+    "e2e": "npm run demo:reset && npm run e2e:rodar",
+    "e2e:rodar": "playwright test --config e2e/playwright.config.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
+    "@playwright/test": "^1.65.2",
     "concurrently": "^10.0.7",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
