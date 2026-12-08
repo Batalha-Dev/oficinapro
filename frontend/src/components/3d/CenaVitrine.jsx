@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { ContactShadows } from '@react-three/drei';
+import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { Color, MathUtils } from 'three';
 import Carro from './Carro.jsx';
 import { COR_ATO, atoDoProgresso, posicaoCarro, anguloCamera } from '../../lib/vitrine.js';
@@ -10,21 +10,37 @@ const RAIO_CAMERA = 7.5;
 const raioPara = (aspecto) => (aspecto < 1 ? RAIO_CAMERA * Math.min(1.9, 0.8 / aspecto) : RAIO_CAMERA);
 const cor = new Color();
 
-// Piso da oficina: três faixas com as cores das colunas do kanban.
+// Estúdio de luz feito no código (Lightformers): dá reflexos brilhantes na pintura e no vidro
+// sem baixar nenhum HDRI — continua funcionando offline.
+function Estudio() {
+  return (
+    <Environment resolution={256} frames={1}>
+      <color attach="background" args={['#0b0c0e']} />
+      {[-3, 0, 3].map((x) => (
+        <Lightformer key={x} form="rect" intensity={2.4} position={[x, 5, 0]} rotation-x={Math.PI / 2} scale={[0.6, 8, 1]} />
+      ))}
+      <Lightformer form="rect" intensity={1.2} color="#d9480f" position={[-8, 2, -2]} rotation-y={Math.PI / 2} scale={[10, 1.2, 1]} />
+      <Lightformer form="ring" intensity={0.8} position={[6, 3, 6]} scale={3} />
+    </Environment>
+  );
+}
+
+// Piso polido da oficina e três faixas nas cores das colunas do kanban.
 function Piso() {
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[60, 60]} />
-        <meshStandardMaterial color="#1a1c20" roughness={0.85} />
+        {/* Piso polido que reflete o estúdio de luz. O MeshReflectorMaterial (reflexo real)
+            redesenha a cena duas vezes por quadro e derrubou para 30 FPS ao rolar. */}
+        <meshStandardMaterial color="#121316" metalness={0.85} roughness={0.38} envMapIntensity={0.9} />
       </mesh>
       {['#1c7ed6', '#f08c00', '#2b8a3e'].map((c, i) => (
         <mesh key={c} rotation={[-Math.PI / 2, 0, 0]} position={[(i - 1) * 4, 0.005, 1.6]}>
-          <planeGeometry args={[3.6, 0.08]} />
-          <meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.8} />
+          <planeGeometry args={[3.6, 0.06]} />
+          <meshBasicMaterial color={c} toneMapped={false} />
         </mesh>
       ))}
-      <gridHelper args={[60, 60, '#2a2d33', '#22252a']} position={[0, 0.002, 0]} />
     </group>
   );
 }
@@ -71,11 +87,13 @@ export default function CenaVitrine({ progresso, mouse }) {
 
   return (
     <>
-      <fog attach="fog" args={['#14161a', 10, 26]} />
-      <pointLight ref={luz} intensity={30} distance={14} />
+      <fog attach="fog" args={['#0e0f12', 9, 24]} />
+      <color attach="background" args={['#0e0f12']} />
+      <Estudio />
+      <pointLight ref={luz} intensity={22} distance={12} />
       <spotLight ref={destaque} position={[0, 7, 0]} angle={0.5} penumbra={0.8} intensity={60} />
       <Carro ref={carro} rodasRef={rodas} />
-      <ContactShadows position={[0, 0.01, 0]} opacity={0.6} scale={20} blur={2.4} far={3} />
+      <ContactShadows position={[0, 0.012, 0]} opacity={0.75} scale={14} blur={2.2} far={2.5} resolution={512} />
       <Piso />
     </>
   );

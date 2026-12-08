@@ -1,8 +1,9 @@
 import { forwardRef } from 'react';
 import { RoundedBox } from '@react-three/drei';
 
-const PINTURA = { color: '#e8e4dc', metalness: 0.55, roughness: 0.28 };
-const VIDRO = { color: '#1b2430', metalness: 0.9, roughness: 0.05 };
+// Pintura com verniz (clearcoat) e vidro liso: refletem o estúdio de luz da cena.
+const PINTURA = { color: '#ece8e1', metalness: 0.35, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08 };
+const VIDRO = { color: '#0d1218', metalness: 1, roughness: 0.04 };
 const PNEU = { color: '#111214', roughness: 0.9 };
 const ARO = { color: '#9aa0a6', metalness: 0.9, roughness: 0.25 };
 
@@ -43,7 +44,7 @@ const Carro = forwardRef(function Carro({ destaques = {}, rodasRef }, ref) {
     <group ref={ref}>
       {/* carroceria */}
       <RoundedBox args={[3.2, 0.62, 1.55]} radius={0.22} smoothness={4} position={[0, 0.68, 0]} castShadow>
-        <meshStandardMaterial {...PINTURA} emissive={destaques.carroceria ?? '#000'} emissiveIntensity={destaques.carroceria ? 0.6 : 0} />
+        <meshPhysicalMaterial {...PINTURA} emissive={destaques.carroceria ?? '#000'} emissiveIntensity={destaques.carroceria ? 0.6 : 0} />
       </RoundedBox>
       {/* cabine */}
       <RoundedBox args={[1.7, 0.55, 1.35]} radius={0.2} smoothness={4} position={[-0.2, 1.18, 0]} castShadow>
