@@ -24,6 +24,11 @@ module.exports = [
     languageOptions: { globals: { ...globals.node, ...globals.jest } },
   },
   {
+    // Testes ponta a ponta (Playwright): rodam no Node, mas os callbacks de page.* rodam no navegador.
+    files: ['e2e/**/*.js'],
+    languageOptions: { ecmaVersion: 2023, sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
+  },
+  {
     files: ['frontend/**/*.{js,jsx}'],
     languageOptions: {
       ecmaVersion: 2023,
