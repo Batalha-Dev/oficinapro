@@ -58,10 +58,24 @@ Depois abra **http://localhost:5173** e entre com o usuário de demonstração:
 | `npm run dev` | API com nodemon + frontend Vite |
 | `npm test` | testes do backend (banco `oficina_test`) e do frontend |
 | `npm run lint` / `npm run format` | ESLint / Prettier |
-| `npm run demo:reset` | **plano B**: apaga o banco e recria tudo com os dados de demonstração (no PowerShell: `powershell -File scripts
-eset-demo.ps1`) |
+| `npm run demo:reset` | **plano B**: apaga o banco e recria tudo com os dados de demonstração (no PowerShell: `powershell -File scripts\reset-demo.ps1`) |
 | `npm run db:up` / `db:down` | liga/desliga o container do banco |
 | `npm run seed --prefix backend` | recria os dados de demonstração |
+| `npm run e2e` | teste ponta a ponta do roteiro da demo (veja abaixo) |
+
+### Teste ponta a ponta (Playwright)
+
+Automatiza o roteiro da apresentação: vitrine → Entrar → login → nova OS → arrastar para Em andamento → adicionar item e concluir → histórico do veículo. Roda duas vezes, com o **3D desligado** e com o **3D ligado**, e salva o print final em `docs/telas/09-e2e-historico.png`.
+
+```bash
+npx playwright install chromium   # só na primeira vez (baixa o navegador do Playwright)
+npm run e2e                       # reseta o banco com o seed (Docker) e roda os testes
+```
+
+- `npm run e2e` **apaga e recria o banco de demonstração** (`demo:reset`). Para rodar sem resetar: `npm run e2e:rodar`.
+- Já tem o Google Chrome? `E2E_CHROME=1 npm run e2e:rodar` usa ele e dispensa o `playwright install`.
+- Se `npm run dev` já estiver aberto, o teste reaproveita; senão, sobe API e frontend sozinho.
+- No Windows (PowerShell): `powershell -File scripts\reset-demo.ps1` e depois `npm run e2e:rodar`.
 
 ## Estrutura
 
