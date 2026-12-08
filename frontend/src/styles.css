@@ -1180,6 +1180,13 @@ textarea:hover {
   }
 }
 
+/* Cena 3D: placeholder enquanto o three.js carrega (#14) */
+.cena-carregando {
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle at 50% 60%, #2a2d33, #14161a 70%);
+}
+
 /* Kanban com profundidade (issue #18) */
 .kanban-3d {
   perspective: 1400px;
