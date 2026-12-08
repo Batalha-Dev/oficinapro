@@ -63,7 +63,19 @@ async function main() {
   ]);
   await os(gol.id, 'Cliente desistiu do orçamento de pintura', 'CANCELADA', []);
 
-  console.log('Seed concluído: 3 clientes, 4 veículos, 5 ordens de serviço.');
+  // OS #6: revisão completa para o visualizador 3D (#16). Cada item acende um grupo de peças do
+  // carro (mapa serviço → peça em frontend/src/lib/pecas.js): motor, freio, roda, farol,
+  // para-brisa e carroceria. Fica depois das 5 originais para a OS #1 continuar sendo a da demo.
+  await os(onix.id, 'Revisão completa antes de viagem', 'EM_ANDAMENTO', [
+    { descricao: 'Troca da correia dentada', quantidade: 1, valorUnitario: 420 },
+    { descricao: 'Disco de freio dianteiro', quantidade: 2, valorUnitario: 165 },
+    { descricao: 'Alinhamento e balanceamento', quantidade: 1, valorUnitario: 120 },
+    { descricao: 'Lâmpada do farol H4', quantidade: 2, valorUnitario: 28.5 },
+    { descricao: 'Palheta do para-brisa', quantidade: 2, valorUnitario: 39.9 },
+    { descricao: 'Reparo de funilaria no para-choque', quantidade: 1, valorUnitario: 350 },
+  ]);
+
+  console.log('Seed concluído: 3 clientes, 4 veículos, 6 ordens de serviço.');
 }
 
 main()
